@@ -740,11 +740,11 @@
       </div>
 
       <nav class="tabs-bar" aria-label="Specimen Modes">
-        <button class="tab-pill active" onclick="switchTab('dsrp')" id="tabBtn-dsrp">🔮 DSRP Systems Studio</button>
-        <button class="tab-pill" onclick="switchTab('cities')" id="tabBtn-cities">🌸 Sister Cities Sanctuary</button>
-        <button class="tab-pill" onclick="switchTab('clinical')" id="tabBtn-clinical">🛡️ Clinical Life-Safety</button>
-        <button class="tab-pill" onclick="switchTab('typography')" id="tabBtn-typography">✨ Typography &amp; Icons</button>
-        <button class="tab-pill" onclick="switchTab('telemetry')" id="tabBtn-telemetry">🔬 FontSpector Telemetry</button>
+        <button class="tab-pill active" data-onclick="switchTab('dsrp')" id="tabBtn-dsrp">🔮 DSRP Systems Studio</button>
+        <button class="tab-pill" data-onclick="switchTab('cities')" id="tabBtn-cities">🌸 Sister Cities Sanctuary</button>
+        <button class="tab-pill" data-onclick="switchTab('clinical')" id="tabBtn-clinical">🛡️ Clinical Life-Safety</button>
+        <button class="tab-pill" data-onclick="switchTab('typography')" id="tabBtn-typography">✨ Typography &amp; Icons</button>
+        <button class="tab-pill" data-onclick="switchTab('telemetry')" id="tabBtn-telemetry">🔬 FontSpector Telemetry</button>
       </nav>
     </header>
 
@@ -755,7 +755,7 @@
           <div style="font-weight:700; color:var(--cream); font-size:16px;">
             Interactive Variable Morphing Workbench
           </div>
-          <button class="chime-btn" id="soundBtn" onclick="toggleSound()">
+          <button class="chime-btn" id="soundBtn" data-onclick="toggleSound()">
             <span id="soundIcon">🎵</span> <span id="soundLabel">Ambient Audio: OFF</span>
           </button>
         </div>
@@ -785,12 +785,12 @@
 
         <!-- Presets -->
         <div class="presets-row">
-          <button class="preset-pill active" onclick="applyPreset('lateral', this)">⚡ Lateral Spark (Divergence)</button>
-          <button class="preset-pill" onclick="applyPreset('kinship', this)">🌹 Kinship Respite (Care Mode)</button>
-          <button class="preset-pill" onclick="applyPreset('systems', this)">🌐 Systems Synthesis (Macro)</button>
-          <button class="preset-pill" onclick="applyPreset('clinical', this)">🛡️ Clinical Disambiguation (ISMP)</button>
-          <button class="preset-pill" onclick="applyPreset('elder', this)">🕊️ Elder Wisdom (High-Gravity)</button>
-          <button class="preset-pill" onclick="applyPreset('bionic', this)">⚡ Bionic Speed Reader</button>
+          <button class="preset-pill active" data-onclick="applyPreset('lateral', this)">⚡ Lateral Spark (Divergence)</button>
+          <button class="preset-pill" data-onclick="applyPreset('kinship', this)">🌹 Kinship Respite (Care Mode)</button>
+          <button class="preset-pill" data-onclick="applyPreset('systems', this)">🌐 Systems Synthesis (Macro)</button>
+          <button class="preset-pill" data-onclick="applyPreset('clinical', this)">🛡️ Clinical Disambiguation (ISMP)</button>
+          <button class="preset-pill" data-onclick="applyPreset('elder', this)">🕊️ Elder Wisdom (High-Gravity)</button>
+          <button class="preset-pill" data-onclick="applyPreset('bionic', this)">⚡ Bionic Speed Reader</button>
         </div>
 
         <!-- Controls Grid -->
@@ -800,7 +800,7 @@
               <label for="slider-wght" class="slider-title">Weight (wght)</label>
               <span class="slider-badge" id="val-wght">600</span>
             </div>
-            <input type="range" id="slider-wght" min="100" max="900" value="600" oninput="handleSliderChange()">
+            <input type="range" id="slider-wght" min="100" max="900" value="600" data-oninput="handleSliderChange()">
           </div>
 
           <div class="slider-item">
@@ -808,7 +808,7 @@
               <label for="slider-wdth" class="slider-title">Width (wdth)</label>
               <span class="slider-badge" id="val-wdth">100%</span>
             </div>
-            <input type="range" id="slider-wdth" min="75" max="100" value="100" oninput="handleSliderChange()">
+            <input type="range" id="slider-wdth" min="75" max="100" value="100" data-oninput="handleSliderChange()">
           </div>
 
           <div class="slider-item">
@@ -816,7 +816,7 @@
               <label for="slider-slnt" class="slider-title">Slant (slnt)</label>
               <span class="slider-badge" id="val-slnt">-4°</span>
             </div>
-            <input type="range" id="slider-slnt" min="-10.5" max="0" step="0.5" value="-4" oninput="handleSliderChange()">
+            <input type="range" id="slider-slnt" min="-10.5" max="0" step="0.5" value="-4" data-oninput="handleSliderChange()">
           </div>
 
           <div class="slider-item">
@@ -824,7 +824,7 @@
               <label for="slider-opsz" class="slider-title">Optical Size (opsz)</label>
               <span class="slider-badge" id="val-opsz">36pt</span>
             </div>
-            <input type="range" id="slider-opsz" min="6" max="72" value="36" oninput="handleSliderChange()">
+            <input type="range" id="slider-opsz" min="6" max="72" value="36" data-oninput="handleSliderChange()">
           </div>
 
           <div class="slider-item">
@@ -832,7 +832,7 @@
               <label for="slider-soft" class="slider-title">D: Distinction / Soft</label>
               <span class="slider-badge" id="val-soft">0.6</span>
             </div>
-            <input type="range" id="slider-soft" min="0" max="1" step="0.05" value="0.6" oninput="handleSliderChange()">
+            <input type="range" id="slider-soft" min="0" max="1" step="0.05" value="0.6" data-oninput="handleSliderChange()">
           </div>
 
           <div class="slider-item">
@@ -840,7 +840,7 @@
               <label for="slider-grav" class="slider-title">P: Perspective Gravity</label>
               <span class="slider-badge" id="val-grav">0.2</span>
             </div>
-            <input type="range" id="slider-grav" min="0" max="1" step="0.05" value="0.2" oninput="handleSliderChange()">
+            <input type="range" id="slider-grav" min="0" max="1" step="0.05" value="0.2" data-oninput="handleSliderChange()">
           </div>
         </div>
 
@@ -1065,17 +1065,17 @@
               <span>Font Weight (wght)</span>
               <span id="syncWghtVal">700</span>
             </label>
-            <input type="range" id="syncWghtSlider" min="100" max="900" value="700" step="10" oninput="updateIconSync()" style="width:100%;">
+            <input type="range" id="syncWghtSlider" min="100" max="900" value="700" step="10" data-oninput="updateIconSync()" style="width:100%;">
           </div>
           <div style="flex:1; min-width:200px;">
             <label for="syncStrokeSlider" style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; color:var(--sage-mint); margin-bottom:6px;">
               <span>Icon Stroke Width</span>
               <span id="syncStrokeVal">2.2px</span>
             </label>
-            <input type="range" id="syncStrokeSlider" min="1.0" max="3.5" value="2.2" step="0.1" oninput="updateManualStroke()" style="width:100%;">
+            <input type="range" id="syncStrokeSlider" min="1.0" max="3.5" value="2.2" step="0.1" data-oninput="updateManualStroke()" style="width:100%;">
           </div>
           <div style="display:flex; align-items:flex-end;">
-            <button class="chime-btn" onclick="toggleAutoStroke()" id="autoStrokeBtn">
+            <button class="chime-btn" data-onclick="toggleAutoStroke()" id="autoStrokeBtn">
               🔗 Linked to Weight: ON
             </button>
           </div>
@@ -1086,67 +1086,67 @@
           ✦ Upgraded Sovereign SVG Icon Suite (Harmonized with Spark DSRP)
         </div>
         <div class="icon-matrix" id="iconMatrix">
-          <div class="icon-tile" onclick="inspectIcon('lightbulb', 'Inspiration Spark')">
+          <div class="icon-tile" data-onclick="inspectIcon('lightbulb', 'Inspiration Spark')">
             <svg viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"></path><path d="M9 18h6"></path><path d="M10 22h4"></path></svg>
             <span>lightbulb</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('heart-pulse', 'Vital Health Care')">
+          <div class="icon-tile" data-onclick="inspectIcon('heart-pulse', 'Vital Health Care')">
             <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path><path d="M22 12h-3l-1.5 3-3-6-1.5 3H2"></path></svg>
             <span>heart-pulse</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('sparkles', 'Creative Spark')">
+          <div class="icon-tile" data-onclick="inspectIcon('sparkles', 'Creative Spark')">
             <svg viewBox="0 0 24 24"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"></path></svg>
             <span>sparkles</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('home', 'Family Sanctuary')">
+          <div class="icon-tile" data-onclick="inspectIcon('home', 'Family Sanctuary')">
             <svg viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
             <span>home</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('users', 'Intergenerational Kinship')">
+          <div class="icon-tile" data-onclick="inspectIcon('users', 'Intergenerational Kinship')">
             <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
             <span>users</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('heart-handshake', 'Caregiver Respite')">
+          <div class="icon-tile" data-onclick="inspectIcon('heart-handshake', 'Caregiver Respite')">
             <svg viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path><path d="M12 5 9.04 7.96a2.17 2.17 0 0 0 0 3.08c.82.82 2.13.85 3 .07l2.07-1.9a2.82 2.82 0 0 1 3.18 0l1.9 1.6"></path></svg>
             <span>respite</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('mandala', 'DSRP Systems')">
+          <div class="icon-tile" data-onclick="inspectIcon('mandala', 'DSRP Systems')">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M12 2a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5z"></path><path d="M12 14a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5z"></path><path d="M2 12a5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5z"></path><path d="M14 12a5 5 0 0 1 5-5 5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5z"></path></svg>
             <span>mandala</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('compass', 'Lateral Navigation')">
+          <div class="icon-tile" data-onclick="inspectIcon('compass', 'Lateral Navigation')">
             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"></polygon></svg>
             <span>compass</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('send', 'Prompt Execution')">
+          <div class="icon-tile" data-onclick="inspectIcon('send', 'Prompt Execution')">
             <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
             <span>send</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('code', 'FHIR R4 Schema')">
+          <div class="icon-tile" data-onclick="inspectIcon('code', 'FHIR R4 Schema')">
             <svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
             <span>code</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('book', 'DPO Research Citation')">
+          <div class="icon-tile" data-onclick="inspectIcon('book', 'DPO Research Citation')">
             <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
             <span>book</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('plus', 'Add Persona')">
+          <div class="icon-tile" data-onclick="inspectIcon('plus', 'Add Persona')">
             <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
             <span>plus</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('search', 'Insight Discovery')">
+          <div class="icon-tile" data-onclick="inspectIcon('search', 'Insight Discovery')">
             <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
             <span>search</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('shield-check', 'Clinical Safety')">
+          <div class="icon-tile" data-onclick="inspectIcon('shield-check', 'Clinical Safety')">
             <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
             <span>shield-check</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('sliders', 'DSRP Lens Control')">
+          <div class="icon-tile" data-onclick="inspectIcon('sliders', 'DSRP Lens Control')">
             <svg viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
             <span>sliders</span>
           </div>
-          <div class="icon-tile" onclick="inspectIcon('brain', 'Systems Cognition')">
+          <div class="icon-tile" data-onclick="inspectIcon('brain', 'Systems Cognition')">
             <svg viewBox="0 0 24 24"><path d="M12 2a4.5 4.5 0 0 0-4.5 4.5c0 1.42 1.83 2.5 3 3s1.58 2.5 3 2.5c1.42 0 3-1.83 3-3s-1.5-2.08-3-2.5c-1.42 0-3 1.5-3 2.5"/><path d="M21 12c-2.43 1.5-2.43 3.5 0 5"/><path d="M3 12c2.43 1.5 2.43 3.5 0 5"/><path d="M12 22c-1.5 0-3-1.83-3-3s1.5-2.5 3-2.5 3 1.83 3 3-1.5 3-3 3Z"/><path d="M18 17c-1.5 0-3-1.83-3-3s1.5-2.5 3-2.5c1.42 0 3 1.83 3 3s-1.58 3-3 3Z"/><path d="M6 17c-1.5 0-3-1.83-3-3s1.5-2.5 3-2.5c1.42 0 3 1.83 3 3s-1.58 3-3 3Z"/><path d="M9 12c0 1.42-1.83 3-3 3s-3-1.5-3-3 1.58-2.5 3-2.5c1.42 0 3 .83 3 2.5Z"/><path d="M15 12c0 1.42 1.83 3 3 3s3-1.5 3-3-1.5-2.5-3-2.5c-1.42 0-3 .83-3 2.5Z"/></svg>
             <span>brain</span>
           </div>
@@ -1192,7 +1192,7 @@
             12:47:39.428 • 72 BPM
           </div>
           <div style="display:flex; justify-content:space-between; margin-top:10px; font-size:12px;">
-            <button class="chime-btn" onclick="toggleNumMode()" id="numModeBtn">
+            <button class="chime-btn" data-onclick="toggleNumMode()" id="numModeBtn">
               Mode: Tabular (tnum=1)
             </button>
             <span style="color:var(--text-muted); align-self:center;">Zero jitter in charts</span>
@@ -1215,7 +1215,7 @@
               Protecting 3–4 hours of weekly respite prevents caregiver burnout and strengthens multi-generational empathy.
             </p>
           </div>
-          <button class="chime-btn" onclick="toggleTextBalance()" id="balanceBtn">
+          <button class="chime-btn" data-onclick="toggleTextBalance()" id="balanceBtn">
             Balance: ON (text-wrap: balance)
           </button>
         </div>
@@ -1574,6 +1574,101 @@
     // Initial render
     updateFont('init');
     updateIconSync();
-  </script>
+  
+
+      // CSP-Safe Delegated Event Dispatcher (Zero inline event attributes / Zero eval)
+      (function initCspSafeEventDelegation() {
+        function parseCspArg(rawToken, targetEl, eventObj) {
+          const t = rawToken.trim();
+          if ((t.startsWith("'") && t.endsWith("'")) || (t.startsWith('"') && t.endsWith('"'))) {
+            return t.slice(1, -1);
+          }
+          if (t === 'this') return targetEl;
+          if (t === 'this.value') return targetEl ? targetEl.value : '';
+          if (t === 'event') return eventObj;
+          if (t === 'true') return true;
+          if (t === 'false') return false;
+          if (t === 'null') return null;
+          if (/^-?\d+(\.\d+)?$/.test(t)) return Number(t);
+          return t;
+        }
+
+        function splitTopLevel(str, sep) {
+          const out = [];
+          let cur = '';
+          let inQuote = null;
+          let depth = 0;
+          for (let i = 0; i < str.length; i++) {
+            const ch = str[i];
+            if (inQuote) {
+              cur += ch;
+              if (ch === inQuote && str[i - 1] !== '\\') inQuote = null;
+            } else if (ch === "'" || ch === '"') {
+              inQuote = ch;
+              cur += ch;
+            } else if (ch === '(') {
+              depth++;
+              cur += ch;
+            } else if (ch === ')') {
+              depth = Math.max(0, depth - 1);
+              cur += ch;
+            } else if (ch === sep && depth === 0) {
+              out.push(cur);
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          if (cur.trim()) out.push(cur);
+          return out;
+        }
+
+        function executeCspSafeExpr(expr, targetEl, eventObj) {
+          if (!expr) return;
+          const trimmedExpr = expr.trim();
+          if (trimmedExpr === 'window.print()') {
+            window.print();
+            return;
+          }
+          if (trimmedExpr.startsWith('window.scrollTo(')) {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          const statements = splitTopLevel(trimmedExpr, ';');
+          for (const stmt of statements) {
+            const s = stmt.trim();
+            if (!s) continue;
+            const pOpen = s.indexOf('(');
+            const pClose = s.lastIndexOf(')');
+            if (pOpen === -1 || pClose === -1) continue;
+            const fnName = s.slice(0, pOpen).trim();
+            const fn = window[fnName];
+            if (typeof fn !== 'function') continue;
+            const argsStr = s.slice(pOpen + 1, pClose).trim();
+            const args = argsStr ? splitTopLevel(argsStr, ',').map(a => parseCspArg(a, targetEl, eventObj)) : [];
+            fn.apply(targetEl, args);
+          }
+        }
+
+        document.addEventListener('click', (e) => {
+          const el = e.target.closest('[data-onclick]');
+          if (!el) return;
+          executeCspSafeExpr(el.getAttribute('data-onclick'), el, e);
+        });
+
+        document.addEventListener('input', (e) => {
+          const el = e.target.closest('[data-oninput]');
+          if (!el) return;
+          executeCspSafeExpr(el.getAttribute('data-oninput'), el, e);
+        });
+
+        document.addEventListener('change', (e) => {
+          const el = e.target.closest('[data-onchange]');
+          if (!el) return;
+          executeCspSafeExpr(el.getAttribute('data-onchange'), el, e);
+        });
+      })();
+
+</script>
 </body>
 </html>
