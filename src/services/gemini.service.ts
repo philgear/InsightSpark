@@ -1308,10 +1308,9 @@ export class GeminiService {
     onUpdate({ selection });
 
     onPhaseChange('generating');
-    const selectedStrategies: CreativeStrategy[] = uniqueSelectedIds.map((id) => {
-      const found = STRATEGIES.find((s) => s.id === id);
-      return found || { id, name: id, description: '', icon: 'sparkles', color: '#8E75C2' };
-    });
+    const selectedStrategies: CreativeStrategy[] = uniqueSelectedIds
+      .map((id) => STRATEGIES.find((s) => s.id === id))
+      .filter((s): s is CreativeStrategy => Boolean(s));
     const initialInsights = this.getMockInsights(problem, selectedStrategies, mode);
     onUpdate({ selection, initialInsights });
 
