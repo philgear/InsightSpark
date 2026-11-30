@@ -71,6 +71,9 @@ app.use(helmet({
       imgSrc: ["'self'", "data:"],
       connectSrc: [
         "'self'",
+        "http://127.0.0.1:11434",
+        "http://localhost:11434",
+        "https://generativelanguage.googleapis.com",
         "https://fonts.gstatic.com",
         "https://fonts.googleapis.com",
         "https://huggingface.co",
@@ -882,6 +885,7 @@ async function generateTextFromLocalOllamaWithUsage(modelName, prompt, systemIns
   }
   if (format !== undefined) {
     payload.format = format;
+    payload.think = false;
   }
 
   const response = await fetch(url, {
@@ -985,6 +989,7 @@ async function streamFromLocalOllama(modelName, prompt, systemInstruction, res, 
     model: localModel,
     prompt,
     format,
+    think: false,
     stream: true,
     keep_alive: -1,
     options: { temperature: getTemperature(req, 0.55) }

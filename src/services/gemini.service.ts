@@ -1,7 +1,8 @@
 import { Injectable, signal, computed } from '@angular/core';
-import { CreativeStrategy, InsightItem, InsightResult, SavedInsight, CarePlan, StructuredProblem, CreativePlan, SavedItem } from '../models/creative-types';
+import { CreativeStrategy, InsightItem, InsightResult, SavedInsight, CarePlan, StructuredProblem, CreativePlan, SavedItem, STRATEGIES } from '../models/creative-types';
 import { STARTER_SCENARIOS, StarterScenario } from '../models/starter-scenarios';
 import { StrategySelection, DebateEntry, RefinedInsight, AgenticResult, AgenticPhase } from '../models/agent-types';
+import { BrandDriftCalibratorService } from './brand-drift-calibrator.service';
 import {
   TokenUsageReceipt,
   SessionCostSummary,
@@ -55,6 +56,7 @@ export class GeminiService {
   private structureCache = new Map<string, Promise<StructuredProblem>>();
   private carePlanCache = new Map<string, Promise<CarePlan>>();
   private creativePlanCache = new Map<string, Promise<CreativePlan>>();
+  private readonly brandCalibrator = new BrandDriftCalibratorService();
 
   private getAuthHeaders(headers: Record<string, string> = {}): Record<string, string> {
     const userApiKey = getStoredApiKey();
@@ -324,6 +326,34 @@ export class GeminiService {
     );
   }
 
+  private extractTopicFocus(problem: string): string {
+    const cleaned = problem
+      .trim()
+      .replace(/^(?:how\s+(?:can|do|might|to)\s+(?:we|i|you|a\s+family|a\s+community)?\s*)/i, '')
+      .replace(/^(?:help\s+(?:me|us|my)\s+)/i, '')
+      .replace(/[?.!]+$/, '')
+      .trim();
+    if (!cleaned) return 'daily community and household vitality';
+    return cleaned.length > 72 ? `${cleaned.slice(0, 69).trim()}...` : cleaned;
+  }
+
+  private extractConciseTitle(problem: string): string {
+    const stop = new Set([
+      'how', 'can', 'we', 'the', 'and', 'for', 'with', 'that', 'this', 'from',
+      'into', 'while', 'during', 'without', 'our', 'their', 'your', 'help', 'make',
+      'more', 'less', 'when', 'where', 'what', 'who', 'why', 'are', 'was', 'were'
+    ]);
+    const words = problem
+      .replace(/[^a-zA-Z0-9\s-]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length > 2 && !stop.has(w.toLowerCase()));
+    if (words.length === 0) return 'Adaptive Resilience & Flow';
+    return words
+      .slice(0, 4)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase())
+      .join(' ');
+  }
+
   private getDemoStructuredProblem(problem: string): StructuredProblem {
     const matched = STARTER_SCENARIOS.find(s => this.matchesScenario(problem, s));
     if (matched && matched.domainContext) {
@@ -344,20 +374,44 @@ export class GeminiService {
         }
       };
     }
+    const isHipOrGardenDefault =
+      !problem.trim() ||
+      /\b(?:hip|fracture|knee|garden(?:ing|er)?|grandma|grandmother)\b/i.test(problem);
+    if (isHipOrGardenDefault) {
+      return {
+        title: "Hip Recovery & Gardening Connection",
+        condition: "Post-hip fracture recovery",
+        goal: "Safely rebuild mobility and maintain emotional well-being through modified gardening activities.",
+        barriers: [
+          "Fear of falling or re-injury",
+          "Inability to bend down or lift heavy watering cans",
+          "Fatigue and limited standing tolerance"
+        ],
+        dsrp: {
+          identityDistinctions: "Lifelong master gardener and community mentor — 100% unaffected passion for botany, propagation, and seed catalog curation to fuel rehabilitation.",
+          systemicEcosystem: "Circadian pacing: morning hip stiffness mitigated by 10-minute warm compress + chamomile tea, balancing parasympathetic vagal tone and protecting restorative deep sleep architecture.",
+          relationalBridge: "Granddaughter assists with elevated potting bench soil transfers; spouse handles heavy watering cans, breaking the isolation-pain-immobility feedback loop.",
+          triadPerspectives: "Clinician (biomechanical hip precautions & gradual weight bearing) + Patient (morning apprehension and fear of falling) + Future Self (walking kneeling-free in the summer sunflower garden in 6 months)."
+        }
+      };
+    }
+
+    const focus = this.extractTopicFocus(problem);
+    const title = this.extractConciseTitle(problem);
     return {
-      title: "Hip Recovery & Gardening Connection",
-      condition: "Post-hip fracture recovery",
-      goal: "Safely rebuild mobility and maintain emotional well-being through modified gardening activities.",
+      title,
+      condition: `Whole-person adaptation for ${focus}`,
+      goal: `Build a low-friction, dignity-first daily rhythm around ${focus} that protects physical energy, personal agency, and family respite.`,
       barriers: [
-        "Fear of falling or re-injury",
-        "Inability to bend down or lift heavy watering cans",
-        "Fatigue and limited standing tolerance"
+        `Cognitive or physical fatigue spikes during peak transitions in ${focus}`,
+        "Environmental friction when tools, seating, or handoffs require extra setup steps",
+        "Single-person coordination overload without a scheduled 3-hour weekly respite handoff"
       ],
       dsrp: {
-        identityDistinctions: "Lifelong master gardener and community mentor — 100% unaffected passion for botany, propagation, and seed catalog curation to fuel rehabilitation.",
-        systemicEcosystem: "Circadian pacing: morning hip stiffness mitigated by 10-minute warm compress + chamomile tea, balancing parasympathetic vagal tone and protecting restorative deep sleep architecture.",
-        relationalBridge: "Granddaughter assists with elevated potting bench soil transfers; spouse handles heavy watering cans, breaking the isolation-pain-immobility feedback loop.",
-        triadPerspectives: "Clinician (biomechanical hip precautions & gradual weight bearing) + Patient (morning apprehension and fear of falling) + Future Self (walking kneeling-free in the summer sunflower garden in 6 months)."
+        identityDistinctions: `The person is not the bottleneck: preserve core identity as a skilled mentor, creative problem-solver, and master gardener of their own daily craft while adapting ${focus}.`,
+        systemicEcosystem: `Circadian and autonomic pacing around ${focus}: pair active 15-minute windows with calm diaphragmatic breathing to steady parasympathetic vagal tone and safeguard restorative deep sleep architecture.`,
+        relationalBridge: `Distribute micro-tasks across family and trusted neighbors so shared 10-minute rituals break the isolation-fatigue-avoidance feedback loop and protect primary caregiver respite.`,
+        triadPerspectives: `Clinician (ergonomic safety boundaries & sustainable pacing) + Participant (reducing daily friction & preserving autonomy in ${focus}) + Future Self (thriving confidently 6 months out with effortless daily flow).`
       }
     };
   }
@@ -824,12 +878,13 @@ export class GeminiService {
     return `${problem.trim()}||${insightTexts}`;
   }
 
-  private getDemoCarePlan(problem: string): CarePlan {
+  private getDemoCarePlan(problem: string, insights: SavedInsight[] = []): CarePlan {
     const matched = STARTER_SCENARIOS.find(s => this.matchesScenario(problem, s));
     if (matched && matched.domainContext) {
+      const savedInterventions = insights.slice(0, 3).map(i => i.text).filter(Boolean);
       return {
         personGoal: matched.gist,
-        keyInterventions: matched.domainContext.sampleInterventions,
+        keyInterventions: savedInterventions.length >= 2 ? savedInterventions : matched.domainContext.sampleInterventions,
         monitoringPlan: [
           `Track daily engagement and flow scores during ${matched.categoryLabel} sessions.`,
           `Observe posture comfort and fatigue cues with 15-minute natural pacing intervals.`,
@@ -862,41 +917,87 @@ export class GeminiService {
         ]
       };
     }
+
+    const isHipOrGardenDefault =
+      !problem.trim() ||
+      /\b(?:hip|fracture|knee|garden(?:ing|er)?|grandma|grandmother)\b/i.test(problem);
+    if (isHipOrGardenDefault && insights.length === 0) {
+      return {
+        personGoal: "Re-engage in modified gardening activities to safely build mobility and lift mood post-hip recovery.",
+        keyInterventions: [
+          "Install waist-high raised garden beds to eliminate bending requirements.",
+          "Perform seated planting exercises using lightweight, ergonomic hand tools.",
+          "Schedule daily 10-minute supported walking segments in the garden paths with a physical therapist or helper."
+        ],
+        monitoringPlan: [
+          "Observe pain levels and balance stability during movement.",
+          "Monitor daily mood score and verbal engagement levels.",
+          "Track total active standing/walking minutes in the garden."
+        ],
+        guidanceAndEducation: [
+          "Teach the 'nose over toes' safe standing technique when rising from garden chairs.",
+          "Demonstrate proper posture to prevent back strain when reaching for plants.",
+          "Educate on signs of fatigue to prevent over-exertion."
+        ],
+        positiveAchievements: [
+          "Celebrate standing for 5 continuous minutes at the raised bed.",
+          "Celebrate planting the first set of indoor seedlings.",
+          "Acknowledge walk to the end of the garden path and back without pain."
+        ],
+        recommendations: [
+          "Consult physical therapy to clear specific movements before starting outdoor gardening.",
+          "Purchase a lightweight watering wand to make hydration of plants easy."
+        ],
+        transitionChecklist: [
+          "Verify 72-hour post-recovery pathway clearance: confirm walker/cane fits beside garden planter.",
+          "Reconcile morning medication schedule prior to any outdoor gardening sessions.",
+          "Establish direct emergency contact protocol between family coordinator and physical therapist."
+        ],
+        respiteClosureChecklist: [
+          "Schedule dedicated 3-hour Saturday respite window for primary caregiver.",
+          "Confirm secondary family member or neighbor handoff for Sunday afternoon supervision.",
+          "Check in on caregiver fatigue metrics weekly to adjust support pacing."
+        ]
+      };
+    }
+
+    const focus = this.extractTopicFocus(problem);
+    const savedInterventions = insights.slice(0, 4).map(i => i.text).filter(Boolean);
     return {
-      personGoal: "Re-engage in modified gardening activities to safely build mobility and lift mood post-hip recovery.",
-      keyInterventions: [
-        "Install waist-high raised garden beds to eliminate bending requirements.",
-        "Perform seated planting exercises using lightweight, ergonomic hand tools.",
-        "Schedule daily 10-minute supported walking segments in the garden paths with a physical therapist or helper."
+      personGoal: `Cultivate daily comfort, personal autonomy, and joyful family connection around ${focus} while safeguarding energy and caregiver respite.`,
+      keyInterventions: savedInterventions.length > 0 ? savedInterventions : [
+        `Set up a zero-bending, waist-high or seated station for ${focus} so every essential item is within effortless arm's reach.`,
+        `Pair active 15-minute sessions with a calming acoustic or warm-lighting cue and a 5-minute seated hydration pause.`,
+        `Rotate light companion tasks across two family members or trusted neighbors so the primary supporter never carries the routine alone.`
       ],
       monitoringPlan: [
-        "Observe pain levels and balance stability during movement.",
-        "Monitor daily mood score and verbal engagement levels.",
-        "Track total active standing/walking minutes in the garden."
+        `Track comfort, energy steadiness, and morning-to-evening fatigue thresholds during ${focus}.`,
+        `Observe ease of physical transitions and note which micro-adaptations spark genuine enjoyment or flow.`,
+        `Verify that the primary caregiver completes at least 3.5 hours of uninterrupted weekly respite.`
       ],
       guidanceAndEducation: [
-        "Teach the 'nose over toes' safe standing technique when rising from garden chairs.",
-        "Demonstrate proper posture to prevent back strain when reaching for plants.",
-        "Educate on signs of fatigue to prevent over-exertion."
+        `Use 5 minutes of slow 4-7-8 diaphragmatic breathing before active transitions to calm sympathetic guarding and steady vagal tone.`,
+        `Anchor daily routines in signature strengths and personal choice—honoring the principle "Nothing About Me Without Me."`,
+        `Pause 10 minutes before fatigue sets in so every session ends on a confident, energizing note.`
       ],
       positiveAchievements: [
-        "Celebrate standing for 5 continuous minutes at the raised bed.",
-        "Celebrate planting the first set of indoor seedlings.",
-        "Acknowledge walk to the end of the garden path and back without pain."
+        `Celebrate the first week of friction-free daily engagement in ${focus} without post-activity exhaustion.`,
+        `Acknowledge a shared intergenerational or neighborly moment that turned a routine chore into genuine connection.`,
+        `Recognize a full month of protected weekly caregiver respite handoffs completed on schedule.`
       ],
       recommendations: [
-        "Consult physical therapy to clear specific movements before starting outdoor gardening.",
-        "Purchase a lightweight watering wand to make hydration of plants easy."
+        `Keep a simple 1-page visible routine card on the refrigerator or table so any visiting helper can step in smoothly.`,
+        `Review room lighting, footwear traction, and seated support heights every 30 days as confidence grows.`
       ],
       transitionChecklist: [
-        "Verify 72-hour post-recovery pathway clearance: confirm walker/cane fits beside garden planter.",
-        "Reconcile morning medication schedule prior to any outdoor gardening sessions.",
-        "Establish direct emergency contact protocol between family coordinator and physical therapist."
+        `Verify 72-hour safety & ergonomic clearance: confirm clear 36-inch pathways, non-slip surfaces, and warm task lighting for ${focus}.`,
+        `Medication & Circadian Alignment: schedule active moments during peak daytime alertness, avoiding post-medication drowsiness windows.`,
+        `Closed-Loop Clinical & Family Handoff: post primary coordinator, backup helper, and clinician contact numbers at the main station.`
       ],
       respiteClosureChecklist: [
-        "Schedule dedicated 3-hour Saturday respite window for primary caregiver.",
-        "Confirm secondary family member or neighbor handoff for Sunday afternoon supervision.",
-        "Check in on caregiver fatigue metrics weekly to adjust support pacing."
+        `Lock in a non-negotiable 3.5-hour Saturday or Sunday respite block for the primary family caregiver.`,
+        `Confirm a named secondary family partner or neighbor ally for mid-week check-in relief.`,
+        `Run a 2-minute Sunday evening caregiver energy check to rebalance tasks before burnout can accumulate.`
       ]
     };
   }
@@ -906,7 +1007,7 @@ export class GeminiService {
       throw new Error("No insights provided to generate a care plan.");
     }
     if (this.isDemoMode()) {
-      const demoCarePlan = this.getDemoCarePlan(problem);
+      const demoCarePlan = this.getDemoCarePlan(problem, insights);
       this.recordLocalUsage('/api/care-plan', 'demo', 'demo', problem, JSON.stringify(demoCarePlan));
       return demoCarePlan;
     }
@@ -954,7 +1055,7 @@ export class GeminiService {
       if (this.isEdgeUnavailableError(error)) {
         console.warn('Cloud API returned 502/503/504; falling back to local client-side care plan synthesis.');
         this.setEdgeFallbackNotice();
-        return this.getDemoCarePlan(problem);
+        return this.getDemoCarePlan(problem, insights);
       }
       throw error;
     }
@@ -1000,32 +1101,71 @@ export class GeminiService {
         ]
       };
     }
+
+    const isDefaultFloodPark =
+      /\b(?:municipal|flood(?:ing|water|s)?|rain\s*garden|wetland)\b/i.test(problem) ||
+      (/\bpark\b/i.test(problem) && /\b(?:flood|rain|garden|edible|water|storm)\b/i.test(problem));
+    if (isDefaultFloodPark && insights.length === 0) {
+      return {
+        conceptualGoal: "To establish a dual-purpose urban green space combining flood defense with local food production.",
+        criticalPath: [
+          "1. Map historical flood contours to identify low-lying agricultural zones.",
+          "2. Anchor vertical hydroponic farming walls along the primary concrete flood barriers.",
+          "3. Configure kinetic pathways to capture pedestrian traffic energy for irrigation pumps.",
+          "4. Launch community compost programs to nourish the vertical farm beds."
+        ],
+        riskAssessment: [
+          "1. Over-saturation: Extreme storms could flood the agricultural beds if drainage thresholds are exceeded.",
+          "2. Energy mismatch: Low pedestrian traffic during winter may require battery backup for lighting."
+        ],
+        requiredResources: [
+          "Kinetic paving materials",
+          "Hydroponic wall structures",
+          "Community compost digesters",
+          "Volunteer coordination platform"
+        ],
+        milestones: [
+          "Month 3: Flood defense wall structural reinforcement complete.",
+          "Month 6: First seasonal hydroponic harvest distributed to local community.",
+          "Month 12: Kinetic energy grid fully self-sustaining."
+        ],
+        nextSteps: [
+          "Consult local environmental engineers for contour analysis.",
+          "Host a community meeting to recruit initial farming volunteers."
+        ]
+      };
+    }
+
+    const focus = this.extractTopicFocus(problem);
+    const insightSteps = insights.slice(0, 4).map((ins, idx) => `${idx + 1}. [${ins.strategyName}] ${ins.text}`);
     return {
-      conceptualGoal: "To establish a dual-purpose urban green space combining flood defense with local food production.",
-      criticalPath: [
-        "1. Map historical flood contours to identify low-lying agricultural zones.",
-        "2. Anchor vertical hydroponic farming walls along the primary concrete flood barriers.",
-        "3. Configure kinetic pathways to capture pedestrian traffic energy for irrigation pumps.",
-        "4. Launch community compost programs to nourish the vertical farm beds."
+      conceptualGoal: `Design and validate a low-friction, high-impact implementation for ${focus} that pairs lateral ingenuity with immediate $0-budget traction.`,
+      criticalPath: insightSteps.length > 0 ? insightSteps : [
+        `1. Isolate the primary physical or workflow bottleneck in ${focus} and strip away non-essential setup steps.`,
+        `2. Build a 48-hour tabletop or single-room prototype using materials and spaces already available.`,
+        `3. Run a live 7-day pilot with 3–5 real participants, measuring friction, drop-off points, and delight.`,
+        `4. Standardize the winning workflow into a repeatable 1-page open playbook for broader adoption.`
       ],
       riskAssessment: [
-        "1. Over-saturation: Extreme storms could flood the agricultural beds if drainage thresholds are exceeded.",
-        "2. Energy mismatch: Low pedestrian traffic during winter may require battery backup for lighting."
+        `1. Early adoption drop-off if setup takes more than 2 minutes — mitigate by making the default path zero-configuration and visual.`,
+        `2. Single-coordinator fatigue during week 2 — mitigate by embedding shared ownership and passive self-service cues from Day 1.`
       ],
       requiredResources: [
-        "Kinetic paving materials",
-        "Hydroponic wall structures",
-        "Community compost digesters",
-        "Volunteer coordination platform"
+        `Existing site or household materials for rapid 48-hour prototyping`,
+        `1-page visual checklist and physical signage at the point of use`,
+        `3–5 pilot participants across different experience levels`,
+        `Simple weekly feedback log tracking friction and completion time`
       ],
       milestones: [
-        "Month 3: Flood defense wall structural reinforcement complete.",
-        "Month 6: First seasonal hydroponic harvest distributed to local community.",
-        "Month 12: Kinetic energy grid fully self-sustaining."
+        `Week 1: 48-hour minimum viable pilot deployed with zero capital outlay.`,
+        `Month 1: Core bottleneck in ${focus} reduced measurably across daily real-world sessions.`,
+        `Month 3: Self-sustaining operation handed off with documented open-source templates.`
       ],
       nextSteps: [
-        "Consult local environmental engineers for contour analysis.",
-        "Host a community meeting to recruit initial farming volunteers."
+        insights[0]
+          ? `Run a 48-hour physical trial of the top lateral insight: "${insights[0].text.slice(0, 90)}${insights[0].text.length > 90 ? '...' : ''}"`
+          : `Set up a 15-minute physical walkthrough today to test the simplest zero-cost adjustment for ${focus}.`,
+        `Invite 2 stakeholders to test the setup tomorrow and cut any step that requires explanation.`
       ]
     };
   }
@@ -1147,59 +1287,130 @@ export class GeminiService {
     problem: string,
     mode: 'creative' | 'care',
     onPhaseChange: (phase: AgenticPhase) => void,
-    onUpdate: (partial: Partial<AgenticResult>) => void
+    onUpdate: (partial: Partial<AgenticResult>) => void,
+    gist?: string
   ): AgenticResult {
     onPhaseChange('selecting');
+    const routing = this.brandCalibrator.autonomouslyDecideCalibration(problem, mode);
+    const [sparkId, bridgeId, anchorId] = routing.recommendedStrategyIds;
+    const triadIds = [
+      sparkId,
+      bridgeId,
+      anchorId,
+      anchorId === 'fmea' ? 'critical-path' : 'fmea',
+    ];
+    const uniqueSelectedIds = [...new Set(triadIds)];
     const selection = {
-      selectedIds: ['what-if', 'constraints', 'critical-path', 'fmea'],
-      reasoning: 'Balancing divergent lateral provocation with grounding failure-mode analysis and dependency sequencing.',
-      problemCategory: mode === 'care' ? 'clinical & family care' : 'systemic innovation'
+      selectedIds: uniqueSelectedIds,
+      reasoning: `${routing.rationale} ${routing.falsificationCriterion}`,
+      problemCategory: mode === 'care' ? 'clinical & family care' : routing.selectedAxisName,
     };
     onUpdate({ selection });
 
     onPhaseChange('generating');
-    const initialInsights = this.getMockInsights(problem, [
-      { id: 'what-if', name: 'What If?', description: '', icon: 'sparkles', color: '#8E75C2' },
-      { id: 'critical-path', name: 'Critical Path Method', description: '', icon: 'git-branch', color: '#38BDF8' }
-    ], mode);
+    const selectedStrategies: CreativeStrategy[] = uniqueSelectedIds.map((id) => {
+      const found = STRATEGIES.find((s) => s.id === id);
+      return found || { id, name: id, description: '', icon: 'sparkles', color: '#8E75C2' };
+    });
+    const initialInsights = this.getMockInsights(problem, selectedStrategies, mode);
     onUpdate({ selection, initialInsights });
 
     onPhaseChange('debating');
-    const debate: DebateEntry[] = [
-      {
-        agentId: 'fmea',
-        agentName: 'FMEA (Risk Analysis)',
-        targetInsight: initialInsights[0]?.insights[0]?.text || 'Initial insight',
-        critique: 'This provocation overlooks caregiver fatigue thresholds during the initial 72 hours.',
-        strengthens: false,
-        suggestedRefinement: 'Pair the creative intervention with a structured caregiver relief schedule.'
-      },
-      {
-        agentId: 'critical-path',
-        agentName: 'Critical Path Method',
-        targetInsight: initialInsights[0]?.insights[0]?.text || 'Initial insight',
-        critique: 'Strong concept, but requires step 1 equipment clearance before initiation.',
-        strengthens: true,
-        suggestedRefinement: 'Sequence equipment installation on day 1 followed by gradual engagement.'
-      }
-    ];
+    const focus = this.extractTopicFocus(problem);
+    const sparkGroup = initialInsights[0];
+    const bridgeGroup = initialInsights[1] || initialInsights[0];
+    const sparkInsight = sparkGroup?.insights[0]?.text || 'Initial insight';
+    const bridgeInsight = bridgeGroup?.insights[0]?.text || sparkInsight;
+
+    const debate: DebateEntry[] = mode === 'care'
+      ? [
+          {
+            agentId: 'fmea',
+            agentName: 'FMEA (Risk Analysis)',
+            targetInsight: sparkInsight,
+            critique: `Pre-mortem check on "${focus}": this provocation must guard against initial 72-hour fatigue spikes and single-caregiver overload.`,
+            strengthens: false,
+            suggestedRefinement: `${sparkInsight} Pair with a 15-minute seated pacing checkpoint and a non-negotiable 3.5-hour weekly caregiver respite handoff.`
+          },
+          {
+            agentId: 'critical-path',
+            agentName: 'Critical Path Method',
+            targetInsight: bridgeInsight,
+            critique: `Strong relational concept, but physical pathway and ergonomic station clearance on Day 1 is a prerequisite before starting group sessions.`,
+            strengthens: true,
+            suggestedRefinement: `Day 1: verify waist-high reach and clear 36-inch pathways; Day 2: initiate ${bridgeInsight.charAt(0).toLowerCase() + bridgeInsight.slice(1)}`
+          },
+          {
+            agentId: bridgeId,
+            agentName: bridgeGroup?.strategyName || 'Intergenerational Kinship',
+            targetInsight: sparkInsight,
+            critique: `Anchoring the activity in shared multi-generational roles turns passive supervision into joyful mentorship while preserving dignity.`,
+            strengthens: true,
+            suggestedRefinement: `Frame the person as the mentor guiding family partners through the station setup.`
+          }
+        ]
+      : [
+          {
+            agentId: 'fmea',
+            agentName: 'FMEA (Risk Analysis)',
+            targetInsight: sparkInsight,
+            critique: `Pre-mortem stress test for "${focus}": high-complexity setups fail when peak load or operator turnover hits in Week 2.`,
+            strengthens: false,
+            suggestedRefinement: `${sparkInsight} Add a passive mechanical fallback and a 1-page visual setup card requiring zero onboarding.`
+          },
+          {
+            agentId: 'critical-path',
+            agentName: 'Critical Path Method',
+            targetInsight: bridgeInsight,
+            critique: `High-leverage mechanism, provided the core bottleneck is isolated in a 48-hour $0 tabletop trial before scaling.`,
+            strengthens: true,
+            suggestedRefinement: `Sequence a 48-hour single-station prototype on Day 1 before rolling out across the broader site.`
+          },
+          {
+            agentId: bridgeId,
+            agentName: bridgeGroup?.strategyName || 'First Principles',
+            targetInsight: sparkInsight,
+            critique: `Stripping away secondary coordination steps reveals a self-reinforcing feedback loop that sustains adoption passively.`,
+            strengthens: true,
+            suggestedRefinement: `Let the physical layout itself guide users automatically without manual supervision.`
+          }
+        ];
     onUpdate({ selection, initialInsights, debate });
 
     onPhaseChange('refining');
+    const gistNote = gist ? ` Guided by "${gist.trim()}", the` : ' The';
     const refinedInsights: RefinedInsight[] = [
       {
-        original: initialInsights[0]?.insights[0]?.text || 'Initial insight',
-        refined: 'Structured, paced engagement with verified equipment clearance and designated respite intervals.',
-        debateInfluences: ['FMEA (Risk Analysis)', 'Critical Path Method'],
-        confidence: 0.94
-      }
+        original: sparkInsight,
+        refined: debate[0].suggestedRefinement || sparkInsight,
+        debateInfluences: ['FMEA (Risk Analysis)', bridgeGroup?.strategyName || 'Bridge Agent'],
+        confidence: 0.95
+      },
+      ...(bridgeInsight !== sparkInsight
+        ? [
+            {
+              original: bridgeInsight,
+              refined: debate[1].suggestedRefinement || bridgeInsight,
+              debateInfluences: ['Critical Path Method', sparkGroup?.strategyName || 'Spark Agent'],
+              confidence: 0.92
+            }
+          ]
+        : [])
     ];
-    const consensus = 'The panel converged on an asset-based strategy grounded in strict sequence dependencies and caregiver sustainability.';
-    const synthesisActionBridge = {
-      divergentLeap: 'Reimagining the recovery environment through adaptive micro-engagements.',
-      groundingGuardrail: 'Mandatory 72-hour transition safety check and non-negotiable caregiver respite.',
-      immediateTractionStep: 'Confirm walker path clearance and schedule weekend family respite handoff.'
-    };
+    const consensus = mode === 'care'
+      ? `${gistNote.trim()} panel converged on an asset-based, PERMA+H-aligned plan for ${focus} that pairs adaptive environmental design with strict Day-1 safety clearance and protected 3.5-hour weekly caregiver respite.`
+      : `${gistNote.trim()} panel converged on a high-leverage lateral architecture for ${focus}, pairing a bold mechanism inversion with passive failure-mode guardrails and an immediate 48-hour $0 prototype.`;
+    const synthesisActionBridge = mode === 'care'
+      ? {
+          divergentLeap: sparkInsight,
+          groundingGuardrail: `Mandatory 72-hour transition safety & medication alignment check plus a locked-in 3.5-hour weekly primary caregiver respite block.`,
+          immediateTractionStep: `Set up a waist-high or seated zero-strain station for ${focus} today and confirm this weekend's family respite handoff partner.`
+        }
+      : {
+          divergentLeap: sparkInsight,
+          groundingGuardrail: `Enforce a passive mechanical fallback and zero-configuration visual cues so the workflow survives peak load without manual gatekeeping.`,
+          immediateTractionStep: `Launch a 48-hour $0 pilot of the core station for ${focus} using materials already on hand and measure friction with 3 real users.`
+        };
     onUpdate({ selection, initialInsights, debate, refinedInsights, consensus, synthesisActionBridge });
 
     onPhaseChange('complete');
@@ -1222,7 +1433,7 @@ export class GeminiService {
   ): Promise<AgenticResult> {
     if (this.isDemoMode()) {
       this.fallbackNotice.set(null);
-      const demoAgentic = this.getDemoAgenticResult(problem, mode, onPhaseChange, onUpdate);
+      const demoAgentic = this.getDemoAgenticResult(problem, mode, onPhaseChange, onUpdate, gist);
       this.recordLocalUsage('/api/agent/pipeline', 'demo', 'demo', problem, JSON.stringify(demoAgentic), 4);
       return demoAgentic;
     }
@@ -1328,7 +1539,7 @@ export class GeminiService {
       if (this.isEdgeUnavailableError(error)) {
         console.warn('Cloud API returned 502/503/504; falling back to local client-side agentic synthesis.');
         this.setEdgeFallbackNotice();
-        return this.getDemoAgenticResult(problem, mode, onPhaseChange, onUpdate);
+        return this.getDemoAgenticResult(problem, mode, onPhaseChange, onUpdate, gist);
       }
       throw error;
     }
@@ -1500,19 +1711,19 @@ export class GeminiService {
             { text: ctx ? ctx.perspectives : "Harmonizes safety guidelines, lived experience, and flourishing.", influence: "Perspectives (P): Triad alignment." }
           ];
         }
-      } else if (matchedCreativeScenario) {
+      } else if (matchedCreativeScenario && (sId === 'nature' || sId === 'kinship-triad' || sId === 'sensory-bridge')) {
         const matched = matchedCreativeScenario;
-        if (matched.id === 'creative-eco') {
+        if (matched.id === 'creative-eco' && sId === 'nature') {
           insights = [
             { text: `Use scalloped leading-edge blades (modeled on whale fins) so small rooftop wind rotors spin smoothly in gusty city breezes without loud whistling.` },
             { text: `Place compact vertical rotors near existing rooftop exhaust vents and parapet corners where wind naturally speeds up, using rubber mounts so vibration never reaches apartments below.` }
           ];
-        } else if (matched.id === 'creative-craft') {
+        } else if (matched.id === 'creative-craft' && sId === 'kinship-triad') {
           insights = [
             { text: `Pair retired machinists and woodworkers with local high school students to build simple, sturdy everyday helpers—like custom jar openers, lever door handles, and magnetic tool holders.` },
             { text: `Host a monthly Saturday 'Fix-It & Coffee' table at the community center where neighbors bring wobbly chairs, lamps, or walkers for shared repairs and practical conversation.` }
           ];
-        } else if (matched.id === 'creative-astronomy') {
+        } else if (matched.id === 'creative-astronomy' && sId === 'sensory-bridge') {
           insights = [
             { text: `Use simple angled roof reflectors and light-colored interior walls to bounce natural winter daylight into shaded reading corners without glare.` },
             { text: `Pair warm, dimmable reading lamps in the late afternoon with comfortable acoustic seating and indoor greenery to create a calm, welcoming winter gathering spot.` }
@@ -1609,37 +1820,153 @@ export class GeminiService {
 
       // Context-aware dynamic fallback for custom prompts or other strategies in Demo / Offline Mode
       if (insights.length === 0) {
-        const snippet = problem.trim().length > 65 ? `${problem.trim().slice(0, 62)}...` : problem.trim();
+        const rawSnippet = problem.trim().length > 65 ? `${problem.trim().slice(0, 62)}...` : problem.trim();
+        const focus = `"${rawSnippet}"`;
         const mechanismByStrategy: Record<string, { leap: string; landing: string; influence?: string }> = {
-          'simplify': {
-            leap: `Step 1 (Lateral Leap): Strip away 50% of the coordination overhead in "${snippet}" by replacing multi-step approvals or complex tools with a single visible self-service station.`,
-            landing: `Step 2 ($0 Grounded Landing): Run a 48-hour trial this week using existing furniture, a 1-page laminated checklist, and one designated point person.`,
-            influence: `Accomplishment (A): Removes decision fatigue and restores immediate daily autonomy.`
+          'what-if': {
+            leap: `Challenge the core assumption in ${focus}: what if success is measured by zero-setup ease rather than duration—turning the highest-friction 15 minutes into an optional, drop-in micro-ritual?`,
+            landing: `Pilot a 10-minute "no-prep" station for 3 days using a pre-staged tray or cart so anyone can start or pause in under 30 seconds.`,
+            influence: `Positive Emotion (P): Removes performance pressure and sparks curiosity-driven engagement.`
           },
-          'first-principles': {
-            leap: `Step 1 (Lateral Leap): Deconstruct "${snippet}" down to its irreducible physical requirement—passive gravity, natural daylight, or direct human eye contact—before adding any equipment.`,
-            landing: `Step 2 ($0 Grounded Landing): Rearrange the existing room or site layout in 15 minutes today so the default physical path naturally supports the goal.`,
-            influence: `Agency (A): Aligns the physical environment with effortless daily habits.`
+          'constraints': {
+            leap: `Apply a strict Zero-Bending, Zero-Budget constraint to ${focus}: forbid buying new hardware or lifting anything heavier than 3 pounds, forcing the layout itself to do the heavy work.`,
+            landing: `Elevate all daily materials for ${focus} onto a 32-inch waist-high table or shelf today so every action happens within a comfortable seated or standing reach envelope.`,
+            influence: `Accomplishment (A): Preserves physical energy boundaries while restoring independent mastery.`
           },
-          'critical-path': {
-            leap: `Step 1 (Lateral Leap): Sequence "${snippet}" strictly by bottleneck dependencies—securing physical safety and pathway clearance on Day 1 before layering on group activities.`,
-            landing: `Step 2 ($0 Grounded Landing): Complete the single highest-leverage 10-minute setup step before noon tomorrow and verify comfort with one partner.`,
-            influence: `Safety & Flow (E): Eliminates early friction and builds compounding momentum.`
+          'butterfly': {
+            leap: `Locate the smallest high-leverage cascade in ${focus}: changing the first 90 seconds of environmental entry eliminates 80% of downstream hesitation and fatigue.`,
+            landing: `Place a warm task lamp, non-slip mat, and pre-sorted starter tray right at the entry threshold so the very first step feels effortless.`,
+            influence: `Agency (A): Smallest friction-free adjustment that triggers compounding daily confidence.`
           },
-          'fmea': {
-            leap: `Step 1 (Lateral Leap): Run a pre-mortem inversion on "${snippet}": assume the primary point of failure is mid-week exhaustion or clogged handoffs, and install a passive mechanical guardrail first.`,
-            landing: `Step 2 ($0 Grounded Landing): Lock in a non-negotiable 3-hour weekly backup handoff with a neighbor or partner so no single person carries 100% of the load.`,
-            influence: `Vitality (+H): Protects caregiver respite and prevents systemic burnout.`
+          'combinatorial': {
+            leap: `Cross-pollinate ${focus} with a Japanese Kigumi joinery workbench and an airline sterile-cockpit tray: combine color-coded shadow outlines with a shared acoustic ritual.`,
+            landing: `Outline the 4 essential tools on a simple wooden tray orplacemat so setup, inventory check, and clean-up happen at a glance with zero missing parts.`,
+            influence: `Engagement (E): Merges tactile order with effortless cognitive flow.`
           },
           'opposite': {
-            leap: `Step 1 (Lateral Leap): Invert the direction of effort in "${snippet}"—bring the resource directly to the resting person or neighborhood sidewalk instead of requiring travel to a central hub.`,
-            landing: `Step 2 ($0 Grounded Landing): Pilot a portable tray, rolling cart, or porch drop-box for 3 days using containers already on hand.`,
-            influence: `Positive Emotion (P): Turns a high-friction chore into an inviting, low-effort ritual.`
+            leap: `Invert the direction of effort in ${focus}: instead of bringing people to a fixed schedule or central room, bring a mobile micro-station directly to where energy and comfort peak.`,
+            landing: `Stage a lightweight rolling caddy or porch tote for 48 hours so ${focus} travels directly to the sunniest armchair or neighborhood sidewalk.`,
+            influence: `Positive Emotion (P): Turns a rigid obligation into an inviting, low-effort ritual.`
+          },
+          'future': {
+            leap: `Backcast ${focus} from 6 months in the future when the routine runs autonomously without reminders: the winning design relies on visible physical cues rather than willpower.`,
+            landing: `Install one permanent visual anchor today—a dedicated tabletop station and a 3-item seasonal milestone card—that makes next week's progress self-evident.`,
+            influence: `Meaning (M): Connects today's micro-step to a vivid, flourishing future self.`
+          },
+          'child': {
+            leap: `Apply Montessori tactile clarity to ${focus}: if a 7-year-old cannot see what to touch first and where it returns, the workflow has too much hidden friction.`,
+            landing: `Replace written instructions with 3 open, height-graduated baskets (Ready, In Play, Done) so anyone can join or hand off the task intuitively.`,
+            influence: `Engagement (E): Replaces cognitive clutter with playful, self-explanatory clarity.`
+          },
+          'alien': {
+            leap: `Audit ${focus} as an outsider visiting Earth for the first time: why do participants spend more energy preparing and coordinating than actually enjoying the core activity?`,
+            landing: `Eliminate the top 2 administrative or setup rituals this week and keep all daily tools permanently assembled at the point of use.`,
+            influence: `Vitality (+H): Reclaims wasted preparatory energy for genuine human connection.`
           },
           'nature': {
-            leap: `Step 1 (Lateral Leap): Apply biomimetic self-regulation to "${snippet}" by mimicking how forest root networks and tidal basins buffer peak surges passively without central pumps.`,
-            landing: `Step 2 ($0 Grounded Landing): Pair peak activity windows with a 15-minute natural decompression buffer and passive environmental cues (warm lighting or mulched borders).`,
-            influence: `Systems (S): Harmonizes daily pacing with natural circadian and environmental rhythms.`
+            leap: `Borrow biomimetic self-regulation from forest nurse logs and tidal marshes for ${focus}: buffer peak surges passively through layered reservoirs rather than constant active pumping.`,
+            landing: `Pair each 20-minute active window in ${focus} with a 10-minute passive decompression buffer, warm natural light, and seated hydration.`,
+            influence: `Systems (S): Harmonizes daily pacing with natural circadian and autonomic rhythms.`
+          },
+          'superpower': {
+            leap: `Grant participants in ${focus} "telekinetic reach and zero-gravity joints" first, then reverse-engineer the mechanics using counterweights, swivels, and capillary feed lines.`,
+            landing: `Add a lazy-Susan turntable, ratcheting hand tool, or gravity-fed dispenser so the hardest physical motion requires only two fingers of force.`,
+            influence: `Agency (A): Eliminates physical strain while restoring independent pride.`
+          },
+          'simplify': {
+            leap: `Strip away 50% of the coordination overhead in ${focus} by replacing multi-step checklists and scattered supplies with a single 4-slot self-service station.`,
+            landing: `Run a 48-hour trial this week using existing furniture, a 1-page large-print visual card, and one designated handoff basket.`,
+            influence: `Accomplishment (A): Removes decision fatigue and restores immediate daily autonomy.`
+          },
+          'random': {
+            leap: `Collide ${focus} with a Brass Metronome and a Relay Baton: use a gentle rhythmic pulse to pace active intervals and a tangible physical token to signal clean duty handoffs.`,
+            landing: `Use a physical wooden token or tea mug to mark who holds active stewardship during a 2-hour block, guaranteeing the off-duty partner 100% uninterrupted rest.`,
+            influence: `Relationships (R): Makes shared responsibility tangible and guilt-free.`
+          },
+          'first-principles': {
+            leap: `Deconstruct ${focus} down to its irreducible physical truth—passive gravity, clear sightlines, stable posture, and direct human warmth—before adding any secondary gear.`,
+            landing: `Rearrange the existing room or site layout in 15 minutes today so the natural path of least resistance automatically supports ${focus}.`,
+            influence: `Agency (A): Aligns the physical environment with effortless daily habits.`
+          },
+          'root-cause': {
+            leap: `Trace the 5 Whys behind stalls in ${focus}: drop-offs rarely come from lack of motivation—they trace back to micro-frictions during the transition into the activity.`,
+            landing: `Pre-stage tomorrow's first 5 minutes tonight (tools laid out, chair angled, lighting set) so starting tomorrow requires zero executive decision-making.`,
+            influence: `Engagement (E): Dissolves initiation friction at the root cause.`
+          },
+          'sensory-bridge': {
+            leap: `Shift ${focus} from verbal instructions to somatic and sensory grounding—using 60 BPM acoustic rhythm, warm 2700K illumination, and familiar tactile textures to downregulate guarding.`,
+            landing: `Begin each session with 3 minutes of slow breathing beside a tactile anchor (natural wood, warm tea, or aromatic herbs) before any active task begins.`,
+            influence: `Positive Emotion (P): Calms sympathetic nervous system guarding through multi-sensory safety.`
+          },
+          'found-kinship': {
+            leap: `Expand the support mesh around ${focus} beyond the immediate household by weaving neighbors, retired club peers, and local students into a low-friction chosen-kinship circle.`,
+            landing: `Invite one neighbor ally or community partner for a fixed 90-minute Thursday session, creating social novelty while freeing the primary family coordinator.`,
+            influence: `Relationships (R): Builds a resilient community safety net and protects family respite.`
+          },
+          'time-dilation': {
+            leap: `Apply dual time-dilation to ${focus}: slow the immediate physical transition down to a calm 5-breath cadence while designing the station to endure as a 10-year heirloom habit.`,
+            landing: `Replace rushed clock deadlines in ${focus} with an unhurried "golden-hour" window anchored to a daily household rhythm like morning tea or late-afternoon sun.`,
+            influence: `Meaning (M): Replaces urgency anxiety with unhurried dignity and presence.`
+          },
+          'fmea': {
+            leap: `Run a pre-mortem failure analysis on ${focus}: assume the #1 failure mode is mid-week exhaustion or a missed handoff, and install a passive mechanical guardrail before launch.`,
+            landing: `Lock in a non-negotiable 3.5-hour weekly respite handoff with a named backup partner and post a red/green fatigue check card at the main station.`,
+            influence: `Vitality (+H): Protects caregiver respite and prevents systemic burnout before it starts.`
+          },
+          'critical-path': {
+            leap: `Sequence ${focus} strictly by hard physical dependencies—securing pathway clearance, lighting, and ergonomic seating on Day 1 before layering on any social or technical steps.`,
+            landing: `Complete the single highest-leverage 10-minute physical clearance step before noon tomorrow and verify comfort in a live 5-minute walk-through.`,
+            influence: `Safety & Flow (E): Eliminates early bottlenecks and builds compounding momentum.`
+          },
+          'perma-strengths': {
+            leap: `Reframe ${focus} around VIA Signature Strengths (Curiosity, Craftsmanship, Mentorship) rather than deficit correction, turning every session into visible micro-mastery.`,
+            landing: `End each session by recording one tangible win or story in a shared tabletop logbook so progress is celebrated as creative flourishing.`,
+            influence: `PERMA Accomplishment & Meaning: Anchors daily effort in enduring personal strengths.`
+          },
+          'kinship-triad': {
+            leap: `Choreograph ${focus} as a 3-Generation Kinship Triad: youth bring digital curiosity and energy, elders lead as domain mentors, and working-age caregivers receive protected respite.`,
+            landing: `Schedule a 45-minute weekend triad session where the elder directs a hands-on micro-project with a younger partner while the primary caregiver steps away completely.`,
+            influence: `Relationships (R): Distributes roles joyfully across generations while honoring elder dignity.`
+          },
+          'respite-pacing': {
+            leap: `Enforce the Sustainable Sprint & Burnout Shield on ${focus}: treat caregiver stamina and participant energy as finite batteries that must recharge at 70% capacity, never 0%.`,
+            landing: `Pair a 20-minute gentle chime pacing timer during active sessions with a locked-in 3.5-hour Saturday morning respite block for the primary supporter.`,
+            influence: `Vitality (+H): Guarantees renewable emotional and physical stamina across the whole family.`
+          },
+          'ethical-dignity': {
+            leap: `Enforce "Nothing About Me Without Me" across ${focus}: replace custodial supervision or rigid prescriptions with opt-in choice menus where the participant governs timing and pace.`,
+            landing: `Offer a 2-choice visual menu at the start of each session (active hands-on role vs. relaxed advisory/curatorial role) so autonomy is honored every day.`,
+            influence: `Meaning (M): Preserves unconditional human dignity, voice, and voluntary agency.`
+          },
+          'environmental-safety': {
+            leap: `Audit the physical living-room floor of ${focus}: remove hidden trip hazards, glare, and awkward reaches so the physical environment guarantees safety passively.`,
+            landing: `Verify 36-inch clear pathways, high-contrast edge markers, non-slip matting, and waist-high tool holsters before the next session begins.`,
+            influence: `Health (+H): Grounds high aspirations in tangible physical ergonomics and fall prevention.`
+          },
+          'boundary-dissolution': {
+            leap: `Dissolve the artificial border between "rehabilitation/work" and "creative craft" in ${focus}: separate human identity from temporary physical or logistical constraints.`,
+            landing: `Frame the daily routine around curating, mentoring, or crafting a real household artifact so the functional goal happens naturally as a byproduct of joy.`,
+            influence: `Distinctions (D): Anchors motivation in unaffected passions rather than clinical pathology.`
+          },
+          'system-fractal': {
+            leap: `Zoom between the micro-action and the 24-hour whole-person ecosystem in ${focus}: align local task mechanics with circadian daylight, vagal tone, and restorative sleep.`,
+            landing: `Schedule the primary 15-minute active block during morning natural daylight and precede it with 5 minutes of 4-7-8 breathwork to steady autonomic balance.`,
+            influence: `Systems (S): Connects micro-habits to whole-body circadian and autonomic vitality.`
+          },
+          'feedback-loop': {
+            leap: `Break the friction-fatigue-avoidance loop in ${focus} at its lowest-energy link by inserting a rewarding 2-minute social or sensory micro-win right at the start.`,
+            landing: `Pair the first 2 minutes of ${focus} with a favorite song, warm beverage handoff, or partner check-in so every cycle reinforces positive momentum.`,
+            influence: `Relationships (R): Replaces avoidance cycles with a self-reinforcing loop of shared warmth.`
+          },
+          'perspective-inversion': {
+            leap: `Triangulate ${focus} through 3 distinct lenses simultaneously: the Specialist's safety mechanics, the Participant's lived daily energy, and the Future Self's pride 6 months from now.`,
+            landing: `Write down the 1 non-negotiable safety boundary, the 1 biggest daily annoyance to drop, and the 1 joyful milestone to celebrate this month on a single index card.`,
+            influence: `Perspectives (P): Harmonizes safety precision with lived empathy and future hope.`
+          },
+          'porters-five-forces': {
+            leap: `Eliminate single-point bottlenecks and vendor lock-in around ${focus}: build a sovereign, zero-subscription workflow using modular household and community-owned resources.`,
+            landing: `Document the setup on a 1-page open card using standard off-the-shelf bins and local peer swap networks so any partner can maintain it at $0 recurring cost.`,
+            influence: `Accomplishment (A): Establishes long-term structural resilience and local sovereignty.`
           }
         };
         const customMech = mechanismByStrategy[sId];
@@ -1651,17 +1978,17 @@ export class GeminiService {
             },
             {
               text: customMech.landing,
-              ...(mode === 'care' && { influence: `Respite & Sustainability: $0 immediate action step with zero added burden.` })
+              ...(mode === 'care' && { influence: `Respite & Sustainability: $0 immediate action step that protects energy and weekly respite.` })
             }
           ];
         } else {
           insights = [
             {
-              text: `Step 1 (Lateral Leap — ${strategyName}): Reframe the core bottleneck in "${snippet}" by turning the biggest constraint into a passive, self-reinforcing neighborhood or household asset.`,
+              text: `Apply ${strategyName} to ${focus}: convert the primary point of daily friction into a passive, self-guided station that works with natural household habits.`,
               ...(mode === 'care' && { influence: `PERMA+H Asset Framing: Builds everyday confidence and comfort without adding extra burden.` })
             },
             {
-              text: `Step 2 ($0 Grounded Landing): Test this adjustment in a 15-minute trial over the next 48 hours with a family member or neighbor, keeping what feels effortless.`,
+              text: `Run a 48-hour, $0 trial of this setup with one family member or neighbor ally, keeping only the steps that feel effortless and protect weekly respite.`,
               ...(mode === 'care' && { influence: `Respite Invariant: Protects caregiver rest and keeps the routine low-stress.` })
             }
           ];

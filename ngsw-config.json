@@ -47,8 +47,10 @@
     "!/terms",
     "!/privacy",
     "!/transparency",
+    "!/specimen",
     "!/terms.html",
     "!/privacy.html",
-    "!/transparency.html"
+    "!/transparency.html",
+    "!/specimen.html"
   ]
 }
