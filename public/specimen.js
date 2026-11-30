@@ -277,7 +277,30 @@ function inspectIcon(name, role) {
   initAudio();
   playChime(659.25, 0.25);
   const readout = document.getElementById('iconReadout');
-  readout.innerHTML = `<span style="color:var(--gold-honey); font-weight:700;">${name}</span> • Purpose: <span style="color:var(--cream);">${role}</span> • Markup: <code>&lt;app-icon name="${name}"&gt;&lt;/app-icon&gt;</code>`;
+  if (!readout) return;
+
+  const safeName = String(name || '');
+  const safeRole = String(role || '');
+
+  const nameSpan = document.createElement('span');
+  nameSpan.style.color = 'var(--gold-honey)';
+  nameSpan.style.fontWeight = '700';
+  nameSpan.textContent = safeName;
+
+  const roleSpan = document.createElement('span');
+  roleSpan.style.color = 'var(--cream)';
+  roleSpan.textContent = safeRole;
+
+  const markupCode = document.createElement('code');
+  markupCode.textContent = `<app-icon name="${safeName}"></app-icon>`;
+
+  readout.replaceChildren(
+    nameSpan,
+    document.createTextNode(' • Purpose: '),
+    roleSpan,
+    document.createTextNode(' • Markup: '),
+    markupCode
+  );
 }
 
 function toggleNumMode() {

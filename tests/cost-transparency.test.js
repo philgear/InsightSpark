@@ -454,5 +454,11 @@ describe('Cost Model, Telemetry & Transparency Audit Suite', () => {
     assert.ok(assetFiles.includes('!/assets/ort/**'), 'ngsw-config.json must exclude /assets/ort/** from eager prefetch');
     assert.ok(ngsw.navigationUrls.includes('!/transparency'), 'ngsw-config.json must exclude /transparency from SPA fallback');
     assert.ok(ngsw.navigationUrls.includes('!/transparency.html'), 'ngsw-config.json must exclude /transparency.html from SPA fallback');
+    assert.ok(ngsw.navigationUrls.includes('!/specimen'), 'ngsw-config.json must exclude /specimen from SPA fallback');
+    assert.ok(ngsw.navigationUrls.includes('!/specimen.html'), 'ngsw-config.json must exclude /specimen.html from SPA fallback');
+
+    const specimenJs = fs.readFileSync(path.join(ROOT, 'public', 'specimen.js'), 'utf8');
+    assert.ok(!specimenJs.includes('innerHTML'), 'public/specimen.js must not use innerHTML (CodeQL js/xss-through-dom)');
+    assert.ok(!specimenJs.includes('outerHTML'), 'public/specimen.js must not use outerHTML');
   });
 });
