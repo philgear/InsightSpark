@@ -1064,32 +1064,38 @@ async function streamFromLocalOllama(modelName, prompt, systemInstruction, res, 
   res.write(`data: ${JSON.stringify({ usage: receipt })}\n\n`);
 }
 
+function extractMessageFromBody(rawBody) {
+  if (!rawBody) return null;
+  try {
+    const parsed = typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody;
+    const entry = Array.isArray(parsed) ? parsed[0] : parsed;
+    if (entry?.error?.message) return entry.error.message;
+    if (typeof entry?.message === 'string' && entry.message.trim()) return entry.message;
+  } catch (e) {}
+  return null;
+}
+
 function getCleanErrorMessage(error) {
   if (!error) return 'An unexpected error occurred';
+
+  // Unwrap @google/genai v3.6+ (Speakeasy) error.body / error.cause.body payloads
+  const bodyMsg = extractMessageFromBody(error.body) || extractMessageFromBody(error.cause?.body);
+  if (bodyMsg) return bodyMsg;
+
   let message = error.message || String(error);
-  
+
   // Try to parse nested JSON if the error message is a JSON string
-  try {
-    const parsed = JSON.parse(message);
-    if (parsed.error && parsed.error.message) {
-      return parsed.error.message;
-    }
-  } catch (e) {}
-  
+  const parsedMsg = extractMessageFromBody(message);
+  if (parsedMsg) return parsedMsg;
+
   // Sometimes error has a nested error object
   if (error.error && typeof error.error === 'object') {
     if (error.error.message) {
-      try {
-        const parsedInner = JSON.parse(error.error.message);
-        if (parsedInner.error && parsedInner.error.message) {
-          return parsedInner.error.message;
-        }
-      } catch (e) {
-        return error.error.message;
-      }
+      const innerMsg = extractMessageFromBody(error.error.message);
+      return innerMsg || error.error.message;
     }
   }
-  
+
   return message;
 }
 

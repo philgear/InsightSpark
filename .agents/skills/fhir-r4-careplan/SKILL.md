@@ -107,3 +107,11 @@ All actions, interventions, and transition checklists map to `activity` items:
 ## 3. Privacy & Compliance Rules
 1. Never emit real patient names, dates of birth, MRNs, or physical addresses (`subject.display` must remain de-identified).
 2. All clinical notes must use asset-based, positive language avoiding stigma or blame.
+
+---
+
+## 4. Paired Contract (Side A <-> Side B)
+
+- **Side A — Use when:** Authoring, updating, or validating HL7 FHIR R4 `Bundle` (`Condition`, `Goal`, `CarePlan`, `ServiceRequest`) exports and transition/respite checklists in InsightSpark.
+- **Side A — Verification gate:** Run `npm run test` (specifically `tests/translations_and_exports.test.js` and `tests/safety.test.js`) to verify required FHIR resource references (`urn:uuid:*`), de-identified `subject.display`, and zero PII leakage.
+- **Side B — Don't use when:** Integrating live EHR write-backs, clinical billing/coding pipelines, or automated coverage/eligibility gating (prohibited under ACA § 1557). Never present generated FHIR bundles as clinician-signed medical orders or diagnostic prescriptions.

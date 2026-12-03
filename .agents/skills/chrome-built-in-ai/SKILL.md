@@ -74,3 +74,11 @@ When running on `localhost:11434`:
 - Endpoint: `POST http://localhost:11434/api/generate`
 - Default model: `gemma2:9b` or `gemma2:2b`
 - System instructions are prepended to the prompt with `format: 'json'` enforced.
+
+---
+
+## 4. Paired Contract (Side A <-> Side B)
+
+- **Side A — Use when:** Configuring, debugging, or testing zero-network on-device inference (`window.ai` / Gemini Nano) or local Ollama fallback routing in `src/services/gemini.service.ts` and `src/utils/webgpu-engine.ts`.
+- **Side A — Verification gate:** Run `npm run test` (verifying `tests/strategy-parity.test.js` and `tests/chaos.test.js`) and `npm run lint` before completing changes.
+- **Side B — Don't use when:** Building cloud-only `@google/genai` server proxy endpoints (`server.js`), editing HL7 FHIR schemas, or bypassing pre-flight `scanForPII` checks. Never assume `window.ai` exists on headless CI or non-Chrome browsers; always degrade cleanly through the fallback ladder.

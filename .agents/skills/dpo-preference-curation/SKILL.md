@@ -42,3 +42,11 @@ Dimension | Chosen ($\mathbf{y_w}$) Preferred | Rejected ($\mathbf{y_l}$) Penali
 **Kinship Roles** | Distributed across youth, parents, elders | 100% burden on solitary primary caregiver
 **Respite** | Explicit, scheduled, guilt-free respite guardrails | Respite ignored or treated as optional
 **Actionability** | Micro-masteries, step-by-step low-friction actions | Overwhelming, impractical 20-step clinical mandates
+
+---
+
+## 3. Paired Contract (Side A <-> Side B)
+
+- **Side A — Use when:** Authoring, validating, or exporting TRL pairwise preference datasets (`datasets/kinship-care-dpo.jsonl`, `datasets/multitask-dpo.jsonl`) or modifying `scripts/generate_multitask_dpo.js` and `scripts/dpo_parquet_pipeline.py`.
+- **Side A — Verification gate:** Run `npm run test` (specifically `tests/multitask_dpo.test.js` and `tests/translations_and_exports.test.js`) to verify JSONL schema integrity, de-identification, and $\mathbf{y_w} \succ \mathbf{y_l}$ field completeness.
+- **Side B — Don't use when:** Handling raw unredacted clinical notes containing PII/PHI, generating diagnostic medical advice, or curating single-turn supervised fine-tuning (SFT) logs without a contrasting rejected pair. Never fabricate ORCID identifiers or emit real patient identities in examples.

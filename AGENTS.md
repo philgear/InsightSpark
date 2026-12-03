@@ -6,19 +6,21 @@ Welcome to **Pivot & Pulse (InsightSpark)**, an interactive lateral thinking wor
 
 ## 1. Core Architecture & Technology Stack
 
+### Frontend & Visualization
 *   **Frontend Framework:** Angular 22 (Standalone Components only; **NO** legacy `NgModule`).
 *   **State Management:** Angular Reactive Signals (`signal()`, `computed()`, `effect()`) for all dynamic UI state.
 *   **Styling:** Static CSS with custom glassmorphic variables and color tokens (`var(--...)`), using pure native stylesheets (zero Tailwind or PostCSS build dependencies).
-*   **Visualizations:** D3.js (v7.9+) force-directed graphs and responsive SVG rendering.
-*   **Speech & Living Room Audio:** Native Web Speech API for voice dictation and synthesized text-to-speech (TTS) playback.
+*   **Visualizations & Audio:** D3.js (v7.9+) force-directed graphs and native Web Speech API for voice dictation and TTS playback.
+
+### Backend & AI Engines
 *   **Backend Proxy:** Express 5 (`server.js`) serving as a stateless middleware proxy with zero disk retention of prompts or PII.
-*   **AI Engines:**
-    *   *Google Gemini Cloud:* `@google/genai` (v2.8+) using Gemini 2.5 Pro / Flash models with structured schemas (`responseSchema`) and dynamic thinking budgets (`thinkingBudget`).
-    *   *Chrome Built-in AI:* Zero-network on-device Gemini Nano via `window.ai` Prompt API.
-    *   *Local Gemma / Ollama:* Offline local LLM bridge via `localhost:11434`.
-*   **Clinical & Research Standards:**
-    *   *HL7 FHIR R4:* Care plan bundles conforming to standard `CarePlan`, `Condition`, `Goal`, and `ServiceRequest` resource schemas.
-    *   *Direct Preference Optimization (DPO):* Pairwise export matching Hugging Face TRL format with ORCID researcher attribution.
+*   **Google Gemini Cloud:** `@google/genai` (`v3.6+`) using Gemini 2.5 Pro / Flash models with structured schemas (`responseSchema`) and dynamic thinking budgets (`thinkingBudget`).
+*   **Chrome Built-in AI:** Zero-network on-device Gemini Nano via `window.ai` Prompt API.
+*   **Local Gemma / Ollama:** Offline local LLM bridge via `localhost:11434`.
+
+### Clinical & Research Standards
+*   **HL7 FHIR R4:** Care plan bundles conforming to standard `CarePlan`, `Condition`, `Goal`, and `ServiceRequest` resource schemas.
+*   **Direct Preference Optimization (DPO):** Pairwise export matching Hugging Face TRL format with ORCID researcher attribution.
 
 ---
 

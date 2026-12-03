@@ -25,10 +25,11 @@ To prevent transmission of Protected Health Information (PHI) or Personally Iden
 The Express proxy server implements security-hardened headers using **Helmet.js** to secure transport layer interactions and mitigate client-side attacks:
 
 1. **Content Security Policy (CSP)**:
-   Restricts where scripts, stylesheets, fonts, and frame connections can originate. 
-   * Authorized script sources: `'self'`, `'unsafe-inline'`, `'unsafe-eval'`, and Google Sign-in clients.
-   * Authorized connection sources: `'self'` and Google Accounts.
-   * Authorized image sources (`img-src`): `'self'` and trusted CDNs, mitigating LLM-driven data exfiltration via malicious markdown images.
+   Restricts where scripts, stylesheets, fonts, workers, and frame connections can originate across both Firebase Hosting (`firebase.json`) and Express/Helmet (`server.js`):
+   * Authorized script sources (`script-src`): `'self'` at the edge (`firebase.json`) and `'self' 'wasm-unsafe-eval'` in Express (`server.js`) for on-device WebAssembly/WebGPU inference — zero `'unsafe-inline'` or `'unsafe-eval'`.
+   * Authorized connection sources (`connect-src`): `'self'`, local Ollama (`http://127.0.0.1:11434`, `http://localhost:11434`), `https://generativelanguage.googleapis.com`, Google Fonts, and Hugging Face model hubs (`https://huggingface.co`, `https://*.hf.co`, `https://*.xethub.hf.co`).
+   * Authorized image sources (`img-src`): `'self'` and `data:` only, blocking external CDNs and mitigating LLM-driven data exfiltration via malicious markdown images.
+   * Transport & Cross-Origin Isolation: Enforces `Strict-Transport-Security` (`max-age=31536000; includeSubDomains; preload`), `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Content-Type-Options: nosniff`.
 2. **Frame / Clickjacking Protection**:
    `frameguard` is disabled in favor of strict, scoped `frameAncestors` directives. The app is forbidden from being loaded in an iframe on unauthorized external sites, but is explicitly permitted to embed inside approved domains:
    * `'self'`

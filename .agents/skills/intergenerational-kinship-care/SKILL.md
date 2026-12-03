@@ -107,3 +107,11 @@ When outputting family plans for home use, structure the summary into three clea
 1. **Youth Zone**: 1–2 simple, fun co-activities (e.g. selecting music, recording a voice memo story).
 2. **Parent / Adult Zone**: 1–2 logistical/safety milestones and the scheduled respite block.
 3. **Elder Zone**: Autonomy goals, signature strength focus, and comfort preferences.
+
+---
+
+## 6. Paired Contract (Side A <-> Side B)
+
+- **Side A — Use when:** Designing multi-generational care plans, caregiver respite schedules, PERMA+H reflection cards, or kinship DPO preference pairs in InsightSpark.
+- **Side A — Verification gate:** Run `npm run test` (confirming `tests/safety.test.js`, `tests/multitask_dpo.test.js`, and `tests/translations_and_exports.test.js` pass) and verify every generated care plan includes both a 72h/30d transition handoff and a 3–4 hr/week respite safeguard.
+- **Side B — Don't use when:** Performing acute emergency triage, prescribing medication changes, or enforcing rigid biological family roles when a generation is absent or estranged. Never assign 100% care burden to a single caregiver or override individual disability autonomy ("Nothing About Me Without Me").

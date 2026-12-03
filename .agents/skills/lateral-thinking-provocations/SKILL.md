@@ -56,3 +56,11 @@ When prompting or synthesizing insights:
 1. Select 2–3 divergent provocations for disruptive generation.
 2. Pair with at least 1 grounding counterbalance (FMEA or Critical Path).
 3. Ensure every insight is expressed in concise, concrete, and jargon-free terms.
+
+---
+
+## 4. Paired Contract (Side A <-> Side B)
+
+- **Side A — Use when:** Designing or tuning divergent provocation prompts (`what-if`, `constraints`, `first-principles`, etc.), Grounding Shelf counterbalances (`fmea`, `critical-path`), or starter scenarios in `src/models/starter-scenarios.ts` and `src/services/gemini.service.ts`.
+- **Side A — Verification gate:** Run `npm run test` (confirming `tests/strategy-parity.test.js` passes) to ensure every divergent provocation set remains paired with at least one grounding counterbalance.
+- **Side B — Don't use when:** Executing deterministic compliance checks, security header audits, or acute clinical safety protocols where creative reframing could obscure hard invariants. Never ship ungrounded lateral novelty without an FMEA pre-mortem or Critical Path anchor.
