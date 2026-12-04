@@ -1453,3 +1453,69 @@ body {
     box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.35);
   }
 }
+
+/* ── Theme-Aware Landing Hero Launch Cards (WCAG AA+ Light & Dark Contrast) ─── */
+.hero-launch-card-cyan {
+  background: linear-gradient(135deg, rgba(8, 51, 68, 0.55), rgba(14, 116, 144, 0.14));
+  border-color: rgba(34, 211, 238, 0.42);
+}
+.hero-launch-card-cyan:hover {
+  border-color: rgba(34, 211, 238, 0.75);
+}
+.hero-launch-card-amber {
+  background: linear-gradient(135deg, rgba(69, 26, 3, 0.55), rgba(146, 64, 14, 0.14));
+  border-color: rgba(245, 158, 11, 0.42);
+}
+.hero-launch-card-amber:hover {
+  border-color: rgba(245, 158, 11, 0.75);
+}
+.hero-launch-title {
+  color: var(--text-color);
+}
+.hero-launch-body {
+  color: rgba(253, 245, 230, 0.85);
+}
+.hero-launch-tone-cyan {
+  color: var(--tone-cyan-text);
+}
+.hero-launch-badge-cyan {
+  background-color: var(--tone-cyan-badge-bg);
+  color: var(--tone-cyan-text);
+  border-color: color-mix(in srgb, var(--tone-cyan-text) 35%, transparent);
+}
+.hero-launch-tone-amber {
+  color: var(--tone-amber-text);
+}
+.hero-launch-badge-amber {
+  background-color: var(--tone-amber-badge-bg);
+  color: var(--tone-amber-text);
+  border-color: color-mix(in srgb, var(--tone-amber-text) 35%, transparent);
+}
+.hero-ollama-banner {
+  background-color: var(--tone-purple-bg);
+  border-color: color-mix(in srgb, var(--tone-purple-text) 35%, transparent);
+}
+.hero-ollama-heading {
+  color: var(--tone-purple-text);
+}
+.hero-demo-link {
+  color: var(--tone-amber-text);
+}
+
+.light-theme .hero-launch-card-cyan {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(224, 242, 254, 0.78));
+  border-color: rgba(14, 116, 144, 0.36);
+}
+.light-theme .hero-launch-card-cyan:hover {
+  border-color: rgba(14, 116, 144, 0.7);
+}
+.light-theme .hero-launch-card-amber {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94), rgba(254, 243, 199, 0.78));
+  border-color: rgba(180, 83, 9, 0.36);
+}
+.light-theme .hero-launch-card-amber:hover {
+  border-color: rgba(180, 83, 9, 0.7);
+}
+.light-theme .hero-launch-body {
+  color: #3a342c;
+}
