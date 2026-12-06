@@ -1819,7 +1819,10 @@ export class GeminiService {
 
       // Context-aware dynamic fallback for custom prompts or other strategies in Demo / Offline Mode
       if (insights.length === 0) {
-        const rawSnippet = problem.trim().length > 65 ? `${problem.trim().slice(0, 62)}...` : problem.trim();
+        const trimmedProblem = problem.trim();
+        const rawSnippet = trimmedProblem.length > 65
+          ? `${trimmedProblem.slice(0, 65).replace(/\s+\S*$/, '')}...`
+          : trimmedProblem;
         const focus = `"${rawSnippet}"`;
         const mechanismByStrategy: Record<string, { leap: string; landing: string; influence?: string }> = {
           'what-if': {
@@ -1839,7 +1842,7 @@ export class GeminiService {
           },
           'combinatorial': {
             leap: `Cross-pollinate ${focus} with a Japanese Kigumi joinery workbench and an airline sterile-cockpit tray: combine color-coded shadow outlines with a shared acoustic ritual.`,
-            landing: `Outline the 4 essential tools on a simple wooden tray orplacemat so setup, inventory check, and clean-up happen at a glance with zero missing parts.`,
+            landing: `Outline the 4 essential tools on a simple wooden tray or placemat so setup, inventory check, and clean-up happen at a glance with zero missing parts.`,
             influence: `Engagement (E): Merges tactile order with effortless cognitive flow.`
           },
           'opposite': {
