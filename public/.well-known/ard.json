@@ -1,0 +1,40 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:spark.philgear.dev:pivot-pulse-workbench:agent-card",
+      "displayName": "Pivot & Pulse (InsightSpark) Workbench",
+      "type": "application/agent-card+json",
+      "description": "Interactive lateral thinking workbench, Martin Seligman PERMA+H positive psychology companion, and intergenerational care planner exposing read-only WebMCP discovery tools.",
+      "version": "2.1.1",
+      "updatedAt": "2026-12-06T03:45:00Z",
+      "capabilities": [
+        "list_thinking_strategies",
+        "list_starter_scenarios",
+        "lateral-thinking",
+        "intergenerational-care-planning"
+      ],
+      "tags": [
+        "lateral-thinking",
+        "positive-psychology",
+        "care-planning",
+        "webmcp",
+        "fhir-r4"
+      ],
+      "representativeQueries": [
+        "List lateral thinking provocations and grounding anchors available in Pivot & Pulse",
+        "Show curated civic, creative, and intergenerational care starter scenarios",
+        "Help structure a PERMA+H intergenerational care plan with caregiver respite safeguards"
+      ],
+      "data": {
+        "name": "Pivot & Pulse",
+        "url": "https://spark.philgear.dev",
+        "documentationUrl": "https://spark.philgear.dev/llms.txt",
+        "webmcpTools": [
+          "list_thinking_strategies",
+          "list_starter_scenarios"
+        ],
+        "privacyPosture": "zero-disk-retention"
+      }
+    }
+  ]
+}

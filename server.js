@@ -105,6 +105,8 @@ app.use((req, res, next) => {
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   res.setHeader('Cross-Origin-Opener-Policy', 'same-origin-allow-popups');
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('Permissions-Policy', 'tools=(self)');
+  res.setHeader('Origin-Agent-Cluster', '?1');
   res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -2512,6 +2514,10 @@ app.get('/robots.txt', (req, res) => {
 });
 app.get('/llms.txt', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'llms.txt'));
+});
+app.get('/.well-known/ard.json', (req, res) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+  res.sendFile(path.join(__dirname, 'dist', '.well-known', 'ard.json'), { dotfiles: 'allow' });
 });
 app.get('/sitemap.xml', (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'sitemap.xml'));

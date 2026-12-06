@@ -2190,7 +2190,7 @@ export class GeminiService {
   /**
    * Checks on-device local AI availability (Chrome Prompt API, Local Ollama, Google LiteRT-LM, WebGPU)
    */
-  async checkOnDeviceCapabilities(): Promise<{
+  async checkOnDeviceCapabilities(options?: { probeLoopback?: boolean }): Promise<{
     chromeAiAvailable: boolean;
     ollamaAvailable: boolean;
     ollamaModels: string[];
@@ -2225,23 +2225,29 @@ export class GeminiService {
     let litertAvailable = false;
     let litertModels: string[] = [];
 
-    try {
-      const res = await fetch('/api/local-llm/status');
-      if (res.ok) {
-        const data = await res.json();
-        ollamaAvailable = !!data.available;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        ollamaModels = (data.models || []).map((m: any) => m.name || m);
-        litertAvailable = !!data.litertAvailable;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        litertModels = (data.litertModels || []).map((m: any) => m.id || m.name || m);
+    const isLocalhost = typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+
+    if (isLocalhost || options?.probeLoopback) {
+      try {
+        const res = await fetch('/api/local-llm/status');
+        if (res.ok) {
+          const data = await res.json();
+          ollamaAvailable = !!data.available;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          ollamaModels = (data.models || []).map((m: any) => m.name || m);
+          litertAvailable = !!data.litertAvailable;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          litertModels = (data.litertModels || []).map((m: any) => m.id || m.name || m);
+        }
+      } catch {
+        ollamaAvailable = false;
       }
-    } catch {
-      ollamaAvailable = false;
     }
 
-    // Direct loopback probe for Google LiteRT-LM (works even on static Firebase Hosting without Cloud Run)
-    if (!litertAvailable && typeof window !== 'undefined') {
+    // Direct loopback probe for Google LiteRT-LM only when explicitly requested,
+    // avoiding unsolicited browser console 504/connection-refused noise on initial load.
+    if (options?.probeLoopback && !litertAvailable && typeof window !== 'undefined') {
       try {
         const controller = new AbortController();
         const timeout = setTimeout(() => controller.abort(), 800);
