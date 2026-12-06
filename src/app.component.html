@@ -1454,16 +1454,28 @@
           </button>
         </div>
 
-        <!-- On-Device Local Ollama Quick-Launch Card (If Detected) -->
-        @if (ollamaAvailable()) {
+        <!-- On-Device Local Ollama / Google LiteRT-LM Quick-Launch Card (If Detected) -->
+        @if (ollamaAvailable() || litertAvailable()) {
           <div class="w-full mb-4 p-3.5 hero-ollama-banner border rounded-2xl text-left flex items-center justify-between gap-3">
             <div class="flex-1 min-w-0">
               <div class="text-xs font-bold hero-ollama-heading flex items-center gap-1.5 font-mono">
                 <span class="h-2 w-2 rounded-full bg-purple-500 animate-pulse"></span>
-                <span>Local Ollama Ready (localhost:11434)</span>
+                <span>
+                  @if (ollamaAvailable() && litertAvailable()) {
+                    Local AI Ready (Ollama :11434 + LiteRT-LM :9379)
+                  } @else if (litertAvailable()) {
+                    Google LiteRT-LM Ready (localhost:9379)
+                  } @else {
+                    Local Ollama Ready (localhost:11434)
+                  }
+                </span>
               </div>
               <div class="text-[11px] text-(--text-color-muted) truncate">
-                {{ ollamaModels().join(', ') || 'pivotpulse' }} • Workstation GPU VRAM
+                @if (ollamaAvailable()) {
+                  {{ ollamaModels().join(', ') || 'pivotpulse' }} • Workstation GPU VRAM
+                } @else {
+                  {{ litertModels().join(', ') || 'gemma4' }} • Google AI Edge Local Server
+                }
               </div>
             </div>
             <button (click)="useLocalOllama()" 

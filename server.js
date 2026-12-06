@@ -73,6 +73,8 @@ app.use(helmet({
         "'self'",
         "http://127.0.0.1:11434",
         "http://localhost:11434",
+        "http://127.0.0.1:9379",
+        "http://localhost:9379",
         "https://generativelanguage.googleapis.com",
         "https://fonts.gstatic.com",
         "https://fonts.googleapis.com",
@@ -325,8 +327,10 @@ function resolveModelPricing(modelId, referenceDateIso) {
   let spec;
   if (
     lower.startsWith('ollama:') ||
+    lower.startsWith('litert-lm:') ||
     lower.startsWith('local:') ||
     lower === 'ollama' ||
+    lower === 'litert-lm' ||
     lower === 'pivotpulse'
   ) {
     spec = MODEL_PRICING_CATALOG.ollama;
@@ -740,7 +744,15 @@ function checkPreFlightSafety(text, req = null) {
 }
 
 function isLocalModel(model) {
-  return typeof model === 'string' && (model.startsWith('ollama:') || model.startsWith('local:'));
+  return typeof model === 'string' && (model.startsWith('ollama:') || model.startsWith('litert-lm:') || model.startsWith('local:'));
+}
+
+function isLiteRtModel(model) {
+  return typeof model === 'string' && model.startsWith('litert-lm:');
+}
+
+function getLiteRtUrl() {
+  return process.env.LITERT_LM_HOST || 'http://127.0.0.1:9379';
 }
 
 const SAFE_OLLAMA_HOSTNAMES = Object.freeze({
@@ -870,6 +882,31 @@ function convertGenAiSchemaToJsonSchema(schema, options = {}) {
 }
 
 async function generateTextFromLocalOllamaWithUsage(modelName, prompt, systemInstruction, req = null, format = undefined, defaultTemp = 0.55) {
+  if (isLiteRtModel(modelName)) {
+    const litertModel = modelName.replace(/^litert-lm:/, '');
+    const messages = [];
+    if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    messages.push({ role: 'user', content: prompt });
+    const response = await fetch(`${getLiteRtUrl()}/v1/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: litertModel,
+        messages,
+        temperature: getTemperature(req, defaultTemp),
+        stream: false,
+      })
+    });
+    if (!response.ok) {
+      throw new Error(`Local LiteRT-LM error (${response.status}): Make sure 'litert-lm serve --host 127.0.0.1 --port 9379' is running with model '${litertModel}'.`);
+    }
+    const data = await response.json();
+    const text = data.choices?.[0]?.message?.content || '';
+    const promptTokens = data.usage?.prompt_tokens ?? Math.ceil(((prompt?.length || 0) + (systemInstruction?.length || 0)) / 4);
+    const completionTokens = data.usage?.completion_tokens ?? Math.ceil(text.length / 4);
+    return { text, usage: { inputTokens: promptTokens, outputTokens: completionTokens, totalTokens: promptTokens + completionTokens } };
+  }
+
   const localModel = modelName.replace(/^(ollama:|local:)/, '');
   const url = `${getOllamaUrl(req)}/api/generate`;
 
@@ -981,6 +1018,52 @@ async function generateJsonResponse(params) {
 }
 
 async function streamFromLocalOllama(modelName, prompt, systemInstruction, res, req = null, schema = null, schemaOptions = {}, endpoint = '/api/insights') {
+  if (isLiteRtModel(modelName)) {
+    const litertModel = modelName.replace(/^litert-lm:/, '');
+    const messages = [];
+    if (systemInstruction) messages.push({ role: 'system', content: systemInstruction });
+    messages.push({ role: 'user', content: prompt });
+    const response = await fetch(`${getLiteRtUrl()}/v1/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: litertModel,
+        messages,
+        temperature: getTemperature(req, 0.55),
+        stream: true,
+      })
+    });
+    if (!response.ok) {
+      throw new Error(`Local LiteRT-LM error (${response.status}): Make sure 'litert-lm serve --host 127.0.0.1 --port 9379' is running with model '${litertModel}'.`);
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let sseBuffer = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      sseBuffer += decoder.decode(value, { stream: true });
+      const lines = sseBuffer.split('\n');
+      sseBuffer = lines.pop() || '';
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const payload = trimmed.slice(5).trim();
+        if (!payload || payload === '[DONE]') continue;
+        try {
+          const parsed = JSON.parse(payload);
+          const delta = parsed.choices?.[0]?.delta?.content;
+          if (delta) {
+            res.write(`data: ${JSON.stringify({ chunk: delta })}\n\n`);
+          }
+        } catch {
+          // ignore partial JSON frames
+        }
+      }
+    }
+    return;
+  }
+
   const localModel = modelName.replace(/^(ollama:|local:)/, '');
   const ollamaUrl = getOllamaUrl(req);
   const format = schema ? convertGenAiSchemaToJsonSchema(schema, schemaOptions) : 'json';
@@ -1129,20 +1212,51 @@ app.get('/api/transparency/pricing', (req, res) => {
 });
 
 app.get('/api/local-llm/status', async (req, res) => {
-  try {
-    const ollamaUrl = getOllamaUrl(req);
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 1200);
-    const response = await fetch(`${ollamaUrl}/api/tags`, { signal: controller.signal });
-    clearTimeout(timeout);
-    if (response.ok) {
-      const data = await response.json();
-      return res.json({ available: true, models: data.models || [], host: ollamaUrl });
+  const ollamaUrl = getOllamaUrl(req);
+  const litertUrl = getLiteRtUrl();
+
+  const checkOllama = async () => {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 1000);
+      const response = await fetch(`${ollamaUrl}/api/tags`, { signal: controller.signal });
+      clearTimeout(timeout);
+      if (response.ok) {
+        const data = await response.json();
+        return { available: true, models: data.models || [], host: ollamaUrl };
+      }
+    } catch {
+      // Ollama not currently running
     }
-  } catch (e) {
-    // Ollama not currently running on user's device
-  }
-  return res.json({ available: false, models: [] });
+    return { available: false, models: [], host: ollamaUrl };
+  };
+
+  const checkLiteRt = async () => {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 800);
+      const response = await fetch(`${litertUrl}/v1/models`, { signal: controller.signal });
+      clearTimeout(timeout);
+      if (response.ok) {
+        const data = await response.json();
+        const models = (data.data || []).map((m) => m.id || m.name || m);
+        return { available: true, models, host: litertUrl };
+      }
+    } catch {
+      // LiteRT-LM not currently running
+    }
+    return { available: false, models: [], host: litertUrl };
+  };
+
+  const [ollama, litert] = await Promise.all([checkOllama(), checkLiteRt()]);
+  return res.json({
+    available: ollama.available,
+    models: ollama.models,
+    host: ollama.host,
+    litertAvailable: litert.available,
+    litertModels: litert.models,
+    litertHost: litert.host,
+  });
 });
 
 app.post('/api/local-llm/prewarm', async (req, res) => {

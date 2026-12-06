@@ -2117,12 +2117,14 @@ export class GeminiService {
   }
 
   /**
-   * Checks on-device local AI availability (Chrome Prompt API, Local Ollama, WebGPU)
+   * Checks on-device local AI availability (Chrome Prompt API, Local Ollama, Google LiteRT-LM, WebGPU)
    */
   async checkOnDeviceCapabilities(): Promise<{
     chromeAiAvailable: boolean;
     ollamaAvailable: boolean;
     ollamaModels: string[];
+    litertAvailable: boolean;
+    litertModels: string[];
     webGpuAvailable: boolean;
   }> {
     let chromeAiAvailable = false;
@@ -2149,19 +2151,43 @@ export class GeminiService {
 
     let ollamaAvailable = false;
     let ollamaModels: string[] = [];
+    let litertAvailable = false;
+    let litertModels: string[] = [];
+
     try {
       const res = await fetch('/api/local-llm/status');
       if (res.ok) {
         const data = await res.json();
-        ollamaAvailable = data.available;
+        ollamaAvailable = !!data.available;
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         ollamaModels = (data.models || []).map((m: any) => m.name || m);
+        litertAvailable = !!data.litertAvailable;
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        litertModels = (data.litertModels || []).map((m: any) => m.id || m.name || m);
       }
     } catch {
       ollamaAvailable = false;
     }
 
-    return { chromeAiAvailable, ollamaAvailable, ollamaModels, webGpuAvailable };
+    // Direct loopback probe for Google LiteRT-LM (works even on static Firebase Hosting without Cloud Run)
+    if (!litertAvailable && typeof window !== 'undefined') {
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 800);
+        const res = await fetch('http://127.0.0.1:9379/v1/models', { signal: controller.signal });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          litertAvailable = true;
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          litertModels = (data.data || []).map((m: any) => m.id || m.name || m);
+        }
+      } catch {
+        litertAvailable = false;
+      }
+    }
+
+    return { chromeAiAvailable, ollamaAvailable, ollamaModels, litertAvailable, litertModels, webGpuAvailable };
   }
 
   /**

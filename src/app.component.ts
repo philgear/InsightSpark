@@ -207,6 +207,8 @@ export class AppComponent implements OnDestroy {
   chromeAiAvailable = signal<boolean>(false);
   ollamaAvailable = signal<boolean>(false);
   ollamaModels = signal<string[]>([]);
+  litertAvailable = signal<boolean>(false);
+  litertModels = signal<string[]>([]);
   webGpuAvailable = signal<boolean>(false);
   onDeviceChecked = signal<boolean>(false);
   // Care Roles State (combines built-in CARE_ROLES + user-defined custom roles)
@@ -616,6 +618,8 @@ export class AppComponent implements OnDestroy {
       this.chromeAiAvailable.set(caps.chromeAiAvailable);
       this.ollamaAvailable.set(caps.ollamaAvailable);
       this.ollamaModels.set(caps.ollamaModels);
+      this.litertAvailable.set(caps.litertAvailable);
+      this.litertModels.set(caps.litertModels);
       this.webGpuAvailable.set(caps.webGpuAvailable);
       this.onDeviceChecked.set(true);
 
@@ -650,6 +654,14 @@ export class AppComponent implements OnDestroy {
   }
 
   useLocalOllama(model = 'pivotpulse') {
+    if (!this.ollamaAvailable() && this.litertAvailable()) {
+      const chosenLiteRt = this.litertModels().find(m => m.toLowerCase().includes('gemma')) || (this.litertModels().length > 0 ? this.litertModels()[0] : 'gemma4');
+      localStorage.setItem('spark_model_val', `litert-lm:${chosenLiteRt}`);
+      setStoredApiKey('local-ollama-active');
+      this.userApiKey.set('local-ollama-active');
+      this.activateDemoPresetIfEmpty();
+      return;
+    }
     const chosenModel = this.ollamaModels().find(m => m.includes('pivotpulse')) || (this.ollamaModels().length > 0 ? this.ollamaModels()[0] : model);
     localStorage.setItem('spark_model_val', `ollama:${chosenModel}`);
     setStoredApiKey('local-ollama-active');

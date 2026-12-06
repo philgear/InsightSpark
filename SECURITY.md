@@ -27,7 +27,7 @@ The Express proxy server implements security-hardened headers using **Helmet.js*
 1. **Content Security Policy (CSP)**:
    Restricts where scripts, stylesheets, fonts, workers, and frame connections can originate across both Firebase Hosting (`firebase.json`) and Express/Helmet (`server.js`):
    * Authorized script sources (`script-src`): `'self'` at the edge (`firebase.json`) and `'self' 'wasm-unsafe-eval'` in Express (`server.js`) for on-device WebAssembly/WebGPU inference — zero `'unsafe-inline'` or `'unsafe-eval'`.
-   * Authorized connection sources (`connect-src`): `'self'`, local Ollama (`http://127.0.0.1:11434`, `http://localhost:11434`), `https://generativelanguage.googleapis.com`, Google Fonts, and Hugging Face model hubs (`https://huggingface.co`, `https://*.hf.co`, `https://*.xethub.hf.co`).
+   * Authorized connection sources (`connect-src`): `'self'`, local Ollama (`http://127.0.0.1:11434`, `http://localhost:11434`), local Google LiteRT-LM (`http://127.0.0.1:9379`, `http://localhost:9379`), `https://generativelanguage.googleapis.com`, Google Fonts, and Hugging Face model hubs (`https://huggingface.co`, `https://*.hf.co`, `https://*.xethub.hf.co`).
    * Authorized image sources (`img-src`): `'self'` and `data:` only, blocking external CDNs and mitigating LLM-driven data exfiltration via malicious markdown images.
    * Transport & Cross-Origin Isolation: Enforces `Strict-Transport-Security` (`max-age=31536000; includeSubDomains; preload`), `Cross-Origin-Opener-Policy: same-origin-allow-popups`, `Cross-Origin-Resource-Policy: same-origin`, `Cross-Origin-Embedder-Policy: credentialless`, `Referrer-Policy: strict-origin-when-cross-origin`, and `X-Content-Type-Options: nosniff`.
 2. **Frame / Clickjacking Protection**:
