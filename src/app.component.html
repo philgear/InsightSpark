@@ -243,65 +243,79 @@
                 </div>
               }
 
-              <!-- Responsible AI Safety Report Card -->
-              <div class="p-6 bg-(--card-bg) border border-(--border-color) rounded-2xl shadow-xl backdrop-blur-md relative overflow-hidden animate-pop">
-                <div class="absolute top-0 right-0 p-4 opacity-10">
-                  <app-icon name="shield" [size]="80" class="text-(--text-accent)"></app-icon>
+              <!-- Responsible AI Safety Report Card (Full Clinical Card in Care Mode; Compact Civic/Privacy Strip in Creative Mode) -->
+              @if (appMode() === 'care') {
+                <div class="p-6 bg-(--card-bg) border border-(--border-color) rounded-2xl shadow-xl backdrop-blur-md relative overflow-hidden animate-pop">
+                  <div class="absolute top-0 right-0 p-4 opacity-10">
+                    <app-icon name="shield" [size]="80" class="text-(--text-accent)"></app-icon>
+                  </div>
+                  <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-(--border-color) pb-4 mb-4">
+                    <div class="flex items-center gap-3">
+                      <div class="p-2 bg-(--text-accent)/10 rounded-xl text-(--text-accent)">
+                        <app-icon name="shield-check" [size]="28"></app-icon>
+                      </div>
+                      <div>
+                        <h3 class="text-lg font-bold font-serif text-(--text-color) tracking-tight">Responsible AI Safety Assessment</h3>
+                        <p class="text-xs text-(--text-color-muted)">Verified guardrails &amp; compliance checks for clinical decision support</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 self-start md:self-auto px-3 py-1 bg-(--color-success)/10 border border-(--color-success)/30 rounded-full text-(--color-success) text-xs font-semibold">
+                      <span class="h-2 w-2 rounded-full bg-(--color-success) animate-pulse"></span>
+                      Safe Session Active
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Guardrail 1: PII Scan -->
+                    <div class="p-4 bg-(--card-bg-subtle) border border-(--border-color)/50 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
+                      <app-icon name="eye" [size]="20" class="text-(--color-success) shrink-0 mt-0.5"></app-icon>
+                      <div>
+                        <h4 class="text-sm font-semibold text-(--text-color) mb-1">Privacy Shield</h4>
+                        <p class="text-xs/relaxed text-(--text-color-muted)">Real-time client &amp; server PII filters verified. Zero patient-identifying data transmitted.</p>
+                      </div>
+                    </div>
+
+                    <!-- Guardrail 2: Harm Filters -->
+                    <div class="p-4 bg-(--card-bg-subtle) border border-(--border-color)/50 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
+                      <app-icon name="shield" [size]="20" class="text-(--color-success) shrink-0 mt-0.5"></app-icon>
+                      <div>
+                        <h4 class="text-sm font-semibold text-(--text-color) mb-1">Harm Blockers</h4>
+                        <p class="text-xs/relaxed text-(--text-color-muted)">Gemini safety settings active. Blocking harassment, hate, and dangerous content.</p>
+                      </div>
+                    </div>
+
+                    <!-- Guardrail 3: Clinical Disclaimer -->
+                    <div class="p-4 bg-(--card-bg-subtle) border border-(--color-warning)/30 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
+                      <app-icon name="alert-triangle" [size]="20" class="text-(--color-warning) shrink-0 mt-0.5"></app-icon>
+                      <div>
+                        <h4 class="text-sm font-semibold text-(--color-warning) mb-1">Human-in-the-Loop</h4>
+                        <p class="text-xs/relaxed text-(--text-color-muted)">For decision support only. All generated recommendations must be clinically validated.</p>
+                      </div>
+                    </div>
+
+                    <!-- Guardrail 4: Stateless -->
+                    <div class="p-4 bg-(--card-bg-subtle) border border-(--border-color)/50 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
+                      <app-icon name="lock" [size]="20" class="text-(--color-success) shrink-0 mt-0.5"></app-icon>
+                      <div>
+                        <h4 class="text-sm font-semibold text-(--text-color) mb-1">Stateless Session</h4>
+                        <p class="text-xs/relaxed text-(--text-color-muted)">No disk writing or session caching. Completely ephemeral analysis environment.</p>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-(--border-color) pb-4 mb-4">
-                  <div class="flex items-center gap-3">
-                    <div class="p-2 bg-(--text-accent)/10 rounded-xl text-(--text-accent)">
-                      <app-icon name="shield-check" [size]="28"></app-icon>
-                    </div>
-                    <div>
-                      <h3 class="text-lg font-bold font-serif text-(--text-color) tracking-tight">Responsible AI Safety Assessment</h3>
-                      <p class="text-xs text-(--text-color-muted)">Verified guardrails & compliance checks for clinical decision support</p>
-                    </div>
+              } @else {
+                <div class="px-4 py-2.5 bg-(--card-bg) border border-(--border-color) rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2 text-(--text-color)">
+                    <app-icon name="shield-check" [size]="16" class="text-(--color-success) shrink-0"></app-icon>
+                    <span class="font-semibold">Privacy Shield &amp; Civic Neutrality Active</span>
+                    <span class="text-(--text-color-muted) hidden sm:inline">&middot; Stateless session, zero PII stored</span>
                   </div>
-                  <div class="flex items-center gap-1.5 self-start md:self-auto px-3 py-1 bg-(--color-success)/10 border border-(--color-success)/30 rounded-full text-(--color-success) text-xs font-semibold">
-                    <span class="h-2 w-2 rounded-full bg-(--color-success) animate-pulse"></span>
-                    Safe Session Active
-                  </div>
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 bg-(--color-success)/10 border border-(--color-success)/30 rounded-full text-(--color-success) text-[11px] font-semibold">
+                    <span class="h-1.5 w-1.5 rounded-full bg-(--color-success)"></span>
+                    Creative Mode
+                  </span>
                 </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                  <!-- Guardrail 1: PII Scan -->
-                  <div class="p-4 bg-(--card-bg-subtle) border border-(--border-color)/50 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
-                    <app-icon name="eye" [size]="20" class="text-(--color-success) shrink-0 mt-0.5"></app-icon>
-                    <div>
-                      <h4 class="text-sm font-semibold text-(--text-color) mb-1">Privacy Shield</h4>
-                      <p class="text-xs/relaxed text-(--text-color-muted)">Real-time client & server PII filters verified. Zero patient-identifying data transmitted.</p>
-                    </div>
-                  </div>
-
-                  <!-- Guardrail 2: Harm Filters -->
-                  <div class="p-4 bg-(--card-bg-subtle) border border-(--border-color)/50 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
-                    <app-icon name="shield" [size]="20" class="text-(--color-success) shrink-0 mt-0.5"></app-icon>
-                    <div>
-                      <h4 class="text-sm font-semibold text-(--text-color) mb-1">Harm Blockers</h4>
-                      <p class="text-xs/relaxed text-(--text-color-muted)">Gemini safety settings active. Blocking harassment, hate, and dangerous content.</p>
-                    </div>
-                  </div>
-
-                  <!-- Guardrail 3: Clinical Disclaimer -->
-                  <div class="p-4 bg-(--card-bg-subtle) border border-(--color-warning)/30 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
-                    <app-icon name="alert-triangle" [size]="20" class="text-(--color-warning) shrink-0 mt-0.5"></app-icon>
-                    <div>
-                      <h4 class="text-sm font-semibold text-(--color-warning) mb-1">Human-in-the-Loop</h4>
-                      <p class="text-xs/relaxed text-(--text-color-muted)">For decision support only. All generated recommendations must be clinically validated.</p>
-                    </div>
-                  </div>
-
-                  <!-- Guardrail 4: Stateless -->
-                  <div class="p-4 bg-(--card-bg-subtle) border border-(--border-color)/50 rounded-xl flex items-start gap-3 transition-all hover:bg-(--button-bg-hover)">
-                    <app-icon name="lock" [size]="20" class="text-(--color-success) shrink-0 mt-0.5"></app-icon>
-                    <div>
-                      <h4 class="text-sm font-semibold text-(--text-color) mb-1">Stateless Session</h4>
-                      <p class="text-xs/relaxed text-(--text-color-muted)">No disk writing or session caching. Completely ephemeral analysis environment.</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
+              }
               
               @if (structuredProblem(); as problem) {
                 <div class="bg-(--card-bg-subtle) p-6 organic-shape">

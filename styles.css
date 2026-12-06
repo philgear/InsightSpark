@@ -233,10 +233,10 @@ html {
   --strategy-respite-pacing: var(--strategy-green);
   --strategy-ethical-dignity: var(--strategy-chocolate);
   --strategy-environmental-safety: var(--strategy-thistle);
-  --strategy-boundary-dissolution: #9d1f3b;
-  --strategy-system-fractal: #6c7a68;
-  --strategy-feedback-loop: #e8b9c8;
-  --strategy-perspective-inversion: #fdd87a;
+  --strategy-boundary-dissolution: #fb7185;
+  --strategy-system-fractal: #86efac;
+  --strategy-feedback-loop: #f9a8d4;
+  --strategy-perspective-inversion: #fde047;
   --strategy-porters-five-forces: var(--strategy-purple);
 
   /* Icon Assignments */
@@ -257,7 +257,7 @@ html {
   --strategy-icon-sensory-bridge: var(--icon-chocolate);
   --strategy-icon-found-kinship: var(--icon-thistle);
   --strategy-icon-time-dilation: var(--icon-green);
-  --strategy-icon-boundary-dissolution: #e05c6b;
+  --strategy-icon-boundary-dissolution: #fda4af;
   --strategy-icon-system-fractal: #9ae6b4;
   --strategy-icon-feedback-loop: #f6ad55;
   --strategy-icon-perspective-inversion: #fde047;
@@ -358,6 +358,10 @@ html {
   --strategy-green: #2f855a;
   --strategy-chocolate: #9c4221;
   --strategy-thistle: #4a5568;
+  --strategy-boundary-dissolution: #9f1239;
+  --strategy-system-fractal: #166534;
+  --strategy-feedback-loop: #9d174d;
+  --strategy-perspective-inversion: #92400e;
 
   /* Icon Colors (Light Theme - Richer Shades) */
   --icon-purple: #553c9a;

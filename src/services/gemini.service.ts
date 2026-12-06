@@ -242,9 +242,9 @@ export class GeminiService {
     this.fallbackNotice.set(null);
   }
 
-  private setEdgeFallbackNotice(): void {
+  private setEdgeFallbackNotice(customMessage?: string): void {
     this.fallbackNotice.set(
-      'Cloud API is currently unavailable (503) — displaying local offline fallback synthesis. Switch to Local Ollama or check Cloud Run billing.'
+      customMessage || 'Cloud API is currently unavailable (503) — displaying domain-aware offline synthesis. Switch to Chrome Gemini Nano, Google LiteRT-LM, or Local Ollama.'
     );
   }
 
@@ -726,7 +726,31 @@ export class GeminiService {
       return results;
     } catch (error) {
       if (this.isEdgeUnavailableError(error)) {
-        console.warn('Cloud API returned 502/503/504; falling back to local client-side insight synthesis.');
+        // Cascade 1: Try live on-device Chrome Gemini Nano (window.ai) before static templates
+        const win = (typeof window !== 'undefined' ? window : undefined) as unknown as {
+          ai?: { languageModel?: { create: (opts: { systemPrompt: string }) => Promise<{ prompt: (p: string) => Promise<string>; destroy?: () => void }> } };
+        } | undefined;
+        if (typeof win?.ai?.languageModel?.create === 'function') {
+          try {
+            const stratNames = strategies.map(s => s.name).join(', ');
+            const sysPrompt = mode === 'care'
+              ? 'You are a compassionate, HIPAA-compliant care support partner grounded in PERMA+H positive psychology. Return valid JSON array: [{"strategyName": string, "insights": [{"text": string, "influence": string}]}].'
+              : 'You are a lateral thinking partner. For each lens, produce concrete structural artifacts (physical mechanism, governance rule, or failure-mode mitigation) without echoing the prompt verbatim. Return valid JSON array: [{"strategyName": string, "insights": [{"text": string}]}].';
+            const session = await win.ai.languageModel.create({ systemPrompt: sysPrompt });
+            const rawNano = await session.prompt(`Challenge: ${problem}\nLenses: ${stratNames}\nGenerate 2 concise, concrete insights per lens as a JSON array.`);
+            session.destroy?.();
+            const parsedNano = this.extractInsightResults(parse(this.cleanJsonBuffer(rawNano)), strategies, mode);
+            if (parsedNano.length > 0) {
+              this.setEdgeFallbackNotice('Cloud API unavailable (503) — synthesized live on-device via Chrome Gemini Nano.');
+              if (onUpdate) onUpdate(parsedNano);
+              return parsedNano;
+            }
+          } catch (nanoErr) {
+            console.warn('Chrome Gemini Nano 503 fallback unavailable; continuing to domain-aware offline synthesis:', nanoErr);
+          }
+        }
+
+        console.warn('Cloud API returned 502/503/504; falling back to domain-aware client-side insight synthesis.');
         this.setEdgeFallbackNotice();
         const fallbackData = this.getMockInsights(problem, strategies, mode);
         if (onUpdate) {
@@ -1819,11 +1843,55 @@ export class GeminiService {
 
       // Context-aware dynamic fallback for custom prompts or other strategies in Demo / Offline Mode
       if (insights.length === 0) {
-        const trimmedProblem = problem.trim();
-        const rawSnippet = trimmedProblem.length > 65
-          ? `${trimmedProblem.slice(0, 65).replace(/\s+\S*$/, '')}...`
-          : trimmedProblem;
-        const focus = `"${rawSnippet}"`;
+        const trimmed = problem.trim();
+        let focus: string;
+        if (trimmed.length <= 45) {
+          focus = `"${trimmed}"`;
+        } else {
+          const cleanedLead = trimmed
+            .replace(/^(creating|building|build|designing|design|developing|develop|launching|launch|reimagining|how (can|do|to)( we)?)\s+(an?\s+|the\s+)?(everyday\s+)?/i, '')
+            .split(/[,.;:!?]|\s+(?:where|that|which|so that|while|for)\s+/i)[0]
+            .trim();
+          const coreWords = cleanedLead.split(/\s+/).filter(Boolean).slice(0, 6).join(' ');
+          focus = coreWords ? `the ${coreWords.replace(/^the\s+/i, '').toLowerCase()}` : 'this initiative';
+        }
+        const isCreativeMode = mode !== 'care';
+
+        const creativeMechanisms: Record<string, { leap: string; landing: string }> = {
+          'combinatorial': {
+            leap: `Physical Mechanism: Combine ${focus} with a Japanese Kigumi shadow-board workbench and an airline sterile-cockpit tray—color-coded tool silhouettes make setup and return self-auditing.`,
+            landing: `Artifact: Mount a 4-slot magnetic tag check-out board at the entrance so anyone sees what is in use, who holds it, and when it returns at a glance.`
+          },
+          'child': {
+            leap: `Physical Mechanism: Apply Montessori visual affordances to ${focus}—if a 7-year-old cannot tell what to touch first and where it returns, strip away hidden steps.`,
+            landing: `Artifact: Replace written rules with 3 open, color-coded bins (Ready, In Progress, Needs Repair) so newcomers contribute within 60 seconds.`
+          },
+          'found-kinship': {
+            leap: `Governance Rule: Treat ${focus} as a cross-generational guild rather than a solo project—pair retired craftspeople, local students, and neighbors on rotating 90-minute shifts.`,
+            landing: `Artifact: Launch a simple mycelial credit ledger (1 hour teaching or repairing earns 1 hour of shared tool/bench access) with zero subscription fees.`
+          },
+          'boundary-dissolution': {
+            leap: `Governance Rule: Erase the wall between "operators" and "users" in ${focus}—every visitor who borrows or tests an item co-owns one 2-minute maintenance micro-task.`,
+            landing: `Artifact: Attach a physical QR-free paper maintenance tag to every shared asset so fixes, upgrades, and notes travel directly with the object.`
+          },
+          'first-principles': {
+            leap: `Physical Mechanism: Strip ${focus} down to its irreducible physics—clear sightlines, zero-tool handoffs, and durable off-the-shelf hardware before adding any software layer.`,
+            landing: `Artifact: Draw a 1-page flow diagram of the single highest-friction handoff and eliminate every step that requires an admin to approve.`
+          },
+          'fmea': {
+            leap: `Failure-Mode Mitigation: Assume the #1 failure mode for ${focus} is founder burnout or missing parts by week 4—install a passive self-healing rule before launch.`,
+            landing: `Artifact: Cap active catalog items to the top 12 high-use essentials and require a 2-key rotating steward pair so the system never depends on one person.`
+          },
+          'system-fractal': {
+            leap: `System Architecture: Design ${focus} as a repeatable modular pod—a single workbench or kit that works for 4 neighbors today and clones cleanly to 40 blocks tomorrow.`,
+            landing: `Artifact: Package the starter kit, 1-page charter, and parts list into an open-source blueprint box any neighboring block can replicate in one weekend.`
+          },
+          'feedback-loop': {
+            leap: `Governance Rule: Close the feedback loop inside ${focus} by turning every broken part or stuck moment into a visible "Fix Bounty" card on the shared wall.`,
+            landing: `Artifact: End each open session with a 5-minute show-and-tell logbook entry so small wins compound into institutional memory.`
+          }
+        };
+
         const mechanismByStrategy: Record<string, { leap: string; landing: string; influence?: string }> = {
           'what-if': {
             leap: `Challenge the core assumption in ${focus}: what if success is measured by zero-setup ease rather than duration—turning the highest-friction 15 minutes into an optional, drop-in micro-ritual?`,
@@ -1971,12 +2039,15 @@ export class GeminiService {
             influence: `Accomplishment (A): Establishes long-term structural resilience and local sovereignty.`
           }
         };
-        const customMech = mechanismByStrategy[sId];
+        const customMech = (isCreativeMode && creativeMechanisms[sId]) ? creativeMechanisms[sId] : mechanismByStrategy[sId];
         if (customMech) {
+          const careInfluence: string | undefined = 'influence' in customMech && typeof customMech.influence === 'string'
+            ? customMech.influence
+            : undefined;
           insights = [
             {
               text: customMech.leap,
-              ...(mode === 'care' && customMech.influence ? { influence: customMech.influence } : {})
+              ...(mode === 'care' && careInfluence ? { influence: careInfluence } : {})
             },
             {
               text: customMech.landing,
