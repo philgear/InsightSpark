@@ -1,0 +1,9 @@
+# Default code owner for Pivot & Pulse (InsightSpark)
+* @philgear
+
+# Security, compliance, and build governance
+/SECURITY.md @philgear
+/LICENSE @philgear
+/server.js @philgear
+/firebase.json @philgear
+/.github/ @philgear

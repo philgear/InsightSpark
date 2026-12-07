@@ -105,4 +105,4 @@ npm run test:e2e
 
 ## ⚖️ License
 
-By contributing to InsightSpark, you agree that your contributions will be licensed under the [CC BY-NC-SA 4.0](./LICENSE) license. This means contributions can be shared and adapted for non-commercial purposes with attribution and under the same terms.
+By contributing to InsightSpark, you agree that your contributions will be licensed under the [Apache License 2.0](./LICENSE). See [LICENSE](./LICENSE) for full terms.

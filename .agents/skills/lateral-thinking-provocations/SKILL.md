@@ -1,6 +1,6 @@
 ---
 name: lateral-thinking-provocations
-description: Edward de Bono's 14 divergent lateral thinking provocations, PO (provocative operations), constraint reversals, and Grounding Shelf counterbalances (FMEA pre-mortems, Critical Path).
+description: 21 divergent lateral thinking & Cabrera DSRP provocations, PO (provocative operations), constraint reversals, and 8 Grounding Shelf counterbalances (FMEA, Critical Path, PERMA+H, Kinship, Respite, Dignity, Safety, Porter's Five Forces).
 license: Apache-2.0
 metadata:
   version: v1
@@ -13,9 +13,9 @@ This skill guides AI agents in generating creative lateral leaps, escaping cogni
 
 ---
 
-## 1. The 14 Divergent Provocations
+## 1. The 21 Divergent Provocations
 
-Edward de Bono established that lateral thinking deliberately disrupts pattern-matching habits to uncover non-obvious ideas:
+Edward de Bono's lateral provocations plus somatic, kinship, timescale, and Cabrera DSRP systems lenses (`src/models/creative-types.ts`):
 
 1. **What If? (`what-if`)**: Invert core assumptions or eliminate a ubiquitous axiom.
 2. **Redefine Constraints (`constraints`)**: Impose radical scarcity or remove a primary limitation to reveal essential leverage.
@@ -31,22 +31,28 @@ Edward de Bono established that lateral thinking deliberately disrupts pattern-m
 12. **Random Object (`random`)**: Introduce a completely orthogonal random concept to force unexpected conceptual bridges.
 13. **First Principles (`first-principles`)**: Deconstruct the problem down to irreducible foundational truths.
 14. **Root Cause / 5 Whys (`root-cause`)**: Dig sequentially five layers beneath superficial symptoms.
+15. **Sensory Bridge & Somatics (`sensory-bridge`)**: Ground in the 5 senses to bypass intellectual blocks and de-escalate anxiety.
+16. **Unlikely Alliances & Outsiders (`found-kinship`)**: Partner across disciplines or weave chosen family and community circles.
+17. **Time Dilation & Century Lens (`time-dilation`)**: Shift timescales (3 seconds vs. 300 years) and align with circadian rhythms.
+18. **Boundary Dissolution — D (`boundary-dissolution`)**: Erase artificial borders; separate human identity from pathology.
+19. **System Fractal — S (`system-fractal`)**: Zoom between parts and parent ecosystems (sleep, vagal tone, home ecology).
+20. **Unseen Ties & Feedback Loops — R (`feedback-loop`)**: Trace hidden loops and relational care bridges.
+21. **Perspective Inversion — P (`perspective-inversion`)**: Triangulate clinician safety, lived patient reality, and future thriving self.
 
 ---
 
-## 2. The Grounding Counterbalances (Shelf 2)
+## 2. The 8 Grounding Counterbalances (Shelf 2)
 
-Divergent brainstorming without grounding produces fragile novelty. Every creative burst must be anchored by:
+Divergent brainstorming without grounding produces fragile novelty. Every creative burst must be anchored by one or more counterbalances:
 
-* **FMEA (Failure Mode & Effects Analysis - `fmea`)**:
-  - Pre-mortem risk assessment.
-  - Identification of single points of failure, edge-case bottlenecks, and unintended consequences.
-  - Proactive guardrail design.
-
-* **Critical Path Method (`critical-path`)**:
-  - Non-negotiable sequence dependencies: $A \rightarrow B \rightarrow C$.
-  - Identifying the bottleneck that dictates total project completion time.
-  - Actionable milestone roadmaps.
+* **FMEA (`fmea`)** — Pre-mortem risk analysis, failure modes, and early-warning guardrails.
+* **Critical Path Method (`critical-path`)** — Non-negotiable sequence dependencies ($A \rightarrow B \rightarrow C$) and bottleneck milestones.
+* **VIA Strengths & Optimism (`perma-strengths`)** — Signature character strengths and Seligman's PERMA+H / Learned Optimism.
+* **Intergenerational Kinship (`kinship-triad`)** — Distribute roles across youth, parents, and elders.
+* **Sustainable Sprint & Burnout Shield (`respite-pacing`)** — Non-negotiable weekly caregiver respite (3–4 hrs minimum) and regenerative pacing.
+* **Integrity & Non-Negotiable Boundaries (`ethical-dignity`)** — Dignity, autonomy, privacy, and advance directives (*"Nothing about me without me"*).
+* **Physical Grounding & Ergonomics (`environmental-safety`)** — Concrete spatial ergonomics and living room fall/hazard pre-mortems.
+* **Porter's Five Forces & Competitive Moat (`porters-five-forces`)** — Structural resilience against single-point bottlenecks, lock-in, and generic commoditization.
 
 ---
 

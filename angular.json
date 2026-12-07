@@ -19,7 +19,6 @@
             "index": "index.html",
             "browser": "index.tsx",
             "assets": [
-              "src/assets",
               { "glob": "**/*", "input": "public/", "output": "/" },
               { "glob": "**/*", "input": "public/.well-known", "output": "/.well-known" },
               { "glob": "ort-wasm*.{wasm,mjs}", "input": "node_modules/onnxruntime-web/dist/", "output": "/assets/ort/" }

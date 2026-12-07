@@ -81,8 +81,9 @@ To prevent DoS (Denial of Service) attacks, billing exploitation, and prompt-stu
 
 ## 🐞 Vulnerability Disclosure Policy
 
-If you discover a potential security vulnerability, please **do not** open a public issue. Report it responsibly:
+If you discover a potential security vulnerability, please **do not** open a public issue. Report it responsibly via either:
 
-1. Email the operational maintainer directly at: `phil@geararts.dev`.
-2. Include a description of the vulnerability, reproduction steps, and potential exploit vectors.
-3. Allow the team reasonable time to verify, fix, and deploy a patch before public disclosure.
+1. **GitHub Private Vulnerability Reporting** (preferred): Open a private advisory under the repository's **Security → Advisories → Report a vulnerability** tab.
+2. **Direct Maintainer Email**: Email `phil@geararts.dev` with a description of the vulnerability, reproduction steps, and potential exploit vectors.
+
+Please allow reasonable time to verify, fix, and deploy a patch before public disclosure.

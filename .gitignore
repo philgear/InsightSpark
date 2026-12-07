@@ -67,6 +67,7 @@ Desktop.ini
 # Developer scratch & temporary scripts
 scratch/
 tmp/
+.gsd/
 test-partial.js
 deploy-setup.ps1
 cleanup-policy.json

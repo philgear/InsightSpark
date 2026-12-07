@@ -320,20 +320,16 @@ describe('Translation & Internationalization Suite', () => {
     assert.ok(phases.includes('complete'), 'Pipeline must complete');
   });
 
-  test('PocketGull Soft Sovereign Font: WOFF2 & TTF binaries exist with valid headers', async () => {
+  test('PocketGull Soft Sovereign Font: WOFF2 binaries exist with valid wOF2 headers', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const woff2Path = path.resolve('public/fonts/PocketGull-Soft-Regular.woff2');
-    const ttfPath = path.resolve('public/fonts/PocketGull-Soft-Regular.ttf');
-    
-    assert.ok(fs.existsSync(woff2Path), 'PocketGull-Soft-Regular.woff2 must exist in public/fonts/');
-    assert.ok(fs.existsSync(ttfPath), 'PocketGull-Soft-Regular.ttf must exist in public/fonts/');
-    
-    const ttfBuffer = fs.readFileSync(ttfPath);
-    assert.ok(ttfBuffer.length > 500000, `Font size must be complete superfamily (>500KB), got ${ttfBuffer.length}`);
-    
-    const scalerType = ttfBuffer.readUInt32BE(0);
-    assert.strictEqual(scalerType, 0x00010000, 'Must have valid TrueType 1.0 scaler header (0x00010000)');
+    for (const fileName of ['PocketGull-Soft-Regular.woff2', 'PocketGull-Soft-Bold.woff2']) {
+      const woff2Path = path.resolve(`public/fonts/${fileName}`);
+      assert.ok(fs.existsSync(woff2Path), `${fileName} must exist in public/fonts/`);
+      const buf = fs.readFileSync(woff2Path);
+      assert.ok(buf.length > 500000, `${fileName} must be complete superfamily (>500KB), got ${buf.length}`);
+      assert.strictEqual(buf.readUInt32BE(0), 0x774F4632, `${fileName} must have valid wOF2 header (0x774F4632)`);
+    }
   });
 
   test('PocketGull v4.000 Sovereign Editorial Pairing: all 8 WOFF2 masters & optical typography rules exist', async () => {
@@ -366,24 +362,47 @@ describe('Translation & Internationalization Suite', () => {
     assert.ok(stylesCss.includes('font-kerning: normal;'), 'styles.css must enable OpenType kerning');
   });
 
-  test('Spark DSRP Variable Font: VF binaries exist with valid fvar & gvar variation tables', async () => {
+  test('Spark DSRP Variable Font: WOFF2 binary exists with valid fvar, gvar & STAT variation tables', async () => {
     const fs = await import('node:fs');
     const path = await import('node:path');
-    const vfTtfPath = path.resolve('public/fonts/SparkDSRP-VF.ttf');
     const vfWoff2Path = path.resolve('public/fonts/SparkDSRP-VF.woff2');
-    
-    assert.ok(fs.existsSync(vfTtfPath), 'SparkDSRP-VF.ttf must exist in public/fonts/');
+
     assert.ok(fs.existsSync(vfWoff2Path), 'SparkDSRP-VF.woff2 must exist in public/fonts/');
-    
-    const vfBuffer = fs.readFileSync(vfTtfPath);
-    assert.strictEqual(vfBuffer.readUInt32BE(0), 0x00010000, 'Must have valid TrueType scaler header');
-    
-    // Parse SFNT table tags to verify variable font tables
-    const numTables = vfBuffer.readUInt16BE(4);
+
+    const buf = fs.readFileSync(vfWoff2Path);
+    assert.strictEqual(buf.readUInt32BE(0), 0x774F4632, 'Must have valid wOF2 signature (0x774F4632)');
+
+    // Parse WOFF2 Table Directory (W3C WOFF2 Section 5) to verify variable font tables
+    const KNOWN_TAGS = [
+      'cmap', 'head', 'hhea', 'hmtx', 'maxp', 'name', 'OS/2', 'post', 'cvt ', 'fpgm',
+      'glyf', 'loca', 'prep', 'CFF ', 'VORG', 'EBDT', 'EBLC', 'gasp', 'hdmx', 'kern',
+      'LTSH', 'PCLT', 'VDMX', 'vhea', 'vmtx', 'BASE', 'GDEF', 'GPOS', 'GSUB', 'EBSC',
+      'JSTF', 'MATH', 'CBDT', 'CBLC', 'COLR', 'CPAL', 'SVG ', 'sbix', 'acnt', 'avar',
+      'bdat', 'bloc', 'bsln', 'cvar', 'fdsc', 'feat', 'fmtx', 'fvar', 'gvar', 'hsty',
+      'just', 'lcar', 'mort', 'morx', 'opbd', 'prop', 'trak', 'Zapf', 'Silf', 'Glat',
+      'Gloc', 'Feat', 'Sill'
+    ];
+    const numTables = buf.readUInt16BE(12);
+    let pos = 48;
+    const readBase128 = () => {
+      let acc = 0;
+      for (let i = 0; i < 5; i++) {
+        const d = buf[pos++];
+        acc = (acc << 7) | (d & 0x7f);
+        if (!(d & 0x80)) return acc;
+      }
+      return acc;
+    };
     const tags = new Set();
     for (let i = 0; i < numTables; i++) {
-      const offset = 12 + i * 16;
-      tags.add(vfBuffer.toString('ascii', offset, offset + 4));
+      const flags = buf[pos++];
+      const idx = flags & 0x3f;
+      const tag = idx === 63 ? buf.toString('ascii', pos, (pos += 4)) : KNOWN_TAGS[idx];
+      readBase128();
+      const xform = (flags >> 6) & 3;
+      const isGlyfLoca = idx === 10 || idx === 11;
+      if ((isGlyfLoca && xform === 0) || (!isGlyfLoca && xform !== 0)) readBase128();
+      tags.add(tag);
     }
     assert.ok(tags.has('fvar'), 'Must contain fvar (Font Variations) table');
     assert.ok(tags.has('gvar'), 'Must contain gvar (Glyph Variations) table');

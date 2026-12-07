@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const E2E_PORT = process.env.E2E_PORT || '8080';
+const BASE_URL = `http://127.0.0.1:${E2E_PORT}`;
+
 export default defineConfig({
   testDir: './tests/e2e',
   timeout: 30 * 1000,
@@ -13,7 +16,7 @@ export default defineConfig({
   reporter: 'list',
   use: {
     actionTimeout: 0,
-    baseURL: 'http://localhost:8080',
+    baseURL: BASE_URL,
     serviceWorkers: 'block',
     trace: 'on-first-retry',
   },
@@ -37,11 +40,12 @@ export default defineConfig({
   ],
   webServer: {
     command: 'npm start',
-    url: 'http://localhost:8080',
+    port: Number(E2E_PORT),
     reuseExistingServer: !process.env.CI,
     timeout: 120 * 1000,
     env: {
       ...process.env,
+      PORT: E2E_PORT,
       PLAYWRIGHT_E2E: '1',
     },
   },

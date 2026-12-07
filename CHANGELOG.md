@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.2.0] - 2026-12-07
+
+### Added
+- **100/100 Lighthouse & 5/5 Agentic Browsing**: Added `/.well-known/ard.json`, hardened `/llms.txt`, and achieved 100/100 Lighthouse scores across all 5 categories.
+- **Google LiteRT-LM Local Engine**: Wired `localhost:9379` alongside Local Ollama (`localhost:11434`), Chrome Built-in AI (`window.ai`), and Transformers.js WebGPU ONNX.
+- **29-Model Strategy Registry**: Expanded dual-mode strategy registry to 21 Divergent Provocations and 8 Grounding Counterbalances (adding DSRP lenses and Porter's Five Forces) verified by 100 automated tests across 22 suites.
+- **Professional GitHub Automation**: Added `.env.example`, `.github/CODEOWNERS`, `.devcontainer/devcontainer.json`, OpenSSF Scorecard workflow, `github-actions` Dependabot tracking, and deterministic `npm ci` + `predeploy` + security audit CI gates.
+
+### Changed
+- **Repository Slimming (`~33 MB` pruned from HEAD)**: Removed redundant `.ttf` fallbacks superseded by WOFF2 masters, deduplicated `src/assets/` and root icon/manifest stubs, converted `favicon.png` (`512x512`) and `apple-touch-icon.png` (`180x180`) from misnamed JPEGs to true PNGs, replaced README PNG section dividers with native Markdown `##` headings, and tightened `.gitignore` and `.dockerignore`.
+- **License & Path Hygiene**: Aligned `CONTRIBUTING.md`, `.github/copilot-instructions.md`, and `CHANGELOG.md` with the repository root `Apache-2.0` license; removed hardcoded workstation paths from `package.json` and `AGENTS.md`.
+
+---
+
 ## [2.1.1] - 2026-09-18
 
 ### Security & Hardening
@@ -26,7 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Legal & Compliance
 - **Attribution Disentanglement**: Clarified export attributions so that `CC BY-SA 4.0` attaches cleanly to generated insights and care plans rather than misrepresenting Edward de Bono's proprietary works.
 - **Trademark Pruning**: Removed references to "6 Thinking Hats" from `public/llms.txt`.
-- **License Synchronization**: Aligned `CITATION.cff` and `package.json` with the repository root `CC-BY-NC-SA-4.0` license.
+- **License Synchronization**: Aligned `CITATION.cff` and `package.json` with the repository root `Apache-2.0` license.
 
 ---
 

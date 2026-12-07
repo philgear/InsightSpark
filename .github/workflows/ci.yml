@@ -3,6 +3,10 @@ name: CI
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [ main, 'copilot-fix-**' ]
@@ -14,23 +18,37 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout repository
-      uses: actions/checkout@v7
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
-    - name: Set up Node.js
-      uses: actions/setup-node@v7
-      with:
-        node-version: '22'
-        cache: 'npm'
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
 
-    - name: Install dependencies
-      run: npm install --legacy-peer-deps
+      - name: Install dependencies
+        run: npm ci --legacy-peer-deps
 
-    - name: Run linter
-      run: npm run lint
+      - name: Run linter
+        run: npm run lint
 
-    - name: Run build
-      run: npm run build
+      - name: Run pre-deploy brand drift gate
+        run: npm run predeploy
 
-    - name: Run unit tests
-      run: npm run test
+      - name: Run production build
+        run: npm run build
+
+      - name: Run unit, safety, chaos, FHIR & DPO tests
+        run: npm test
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Install Chromium for Playwright E2E
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Chromium E2E smoke suite
+        run: npx playwright test --project=chromium

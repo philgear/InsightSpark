@@ -1,0 +1,24 @@
+{
+  "name": "Pivot & Pulse (InsightSpark)",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22-bookworm",
+  "postCreateCommand": "npm install --legacy-peer-deps",
+  "forwardPorts": [3000, 8080],
+  "portsAttributes": {
+    "3000": {
+      "label": "Angular 22 Dev Server",
+      "onAutoForward": "openPreview"
+    },
+    "8080": {
+      "label": "Express 5 Stateless Proxy",
+      "onAutoForward": "notify"
+    }
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "angular.ng-template",
+        "dbaeumer.vscode-eslint"
+      ]
+    }
+  }
+}

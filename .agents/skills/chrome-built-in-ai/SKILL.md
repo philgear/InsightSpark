@@ -1,6 +1,6 @@
 ---
 name: chrome-built-in-ai
-description: Chrome Built-in AI Prompt API (window.ai), Gemini Nano on-device execution, and Local Gemma (Ollama) fallback ladders for zero-network confidential operation.
+description: Chrome Built-in AI Prompt API (window.ai), Transformers.js WebGPU ONNX, Google LiteRT-LM (localhost:9379), and Local Gemma 4 (Ollama) fallback ladders for zero-network confidential operation.
 license: Apache-2.0
 metadata:
   version: v1
@@ -9,7 +9,7 @@ metadata:
 
 # Chrome Built-in AI & Local LLM Integration Skill
 
-This skill outlines how InsightSpark achieves 100% offline, zero-network data privacy using Chrome's Prompt API (Gemini Nano) and Local Gemma via Ollama.
+This skill outlines how InsightSpark achieves 100% offline, zero-network data privacy using Chrome's Prompt API (Gemini Nano), Transformers.js WebGPU ONNX, Google LiteRT-LM (`localhost:9379`), and Local Gemma 4 via Ollama (`localhost:11434`).
 
 ---
 
@@ -21,13 +21,19 @@ InsightSpark uses a progressive fallback ladder:
 graph TD
     Client["User Input"]
     CheckNano{"window.ai available?"}
+    CheckWebGPU{"WebGPU ONNX ready?<br>(/assets/ort/)"}
+    CheckLiteRT{"LiteRT-LM running?<br>(localhost:9379)"}
     CheckOllama{"Local Ollama running?<br>(localhost:11434)"}
-    Cloud{"Gemini Cloud API<br>(2.5 Flash / Pro)"}
+    Cloud{"Gemini 4 & Hosted Gemma 4<br>(gemini-4-hydrogen / gemma-4-31b-it)"}
     
     Client --> CheckNano
     CheckNano -->|"Yes (Zero-Network)"| Nano["Gemini Nano (On-Device)"]
-    CheckNano -->|"No"| CheckOllama
-    CheckOllama -->|"Yes (Localhost)"| Ollama["Local Gemma 2"]
+    CheckNano -->|"No"| CheckWebGPU
+    CheckWebGPU -->|"Yes (In-Browser GPU)"| WebGPU["SmolLM3-3B / Gemma 4 E2B ONNX"]
+    CheckWebGPU -->|"No"| CheckLiteRT
+    CheckLiteRT -->|"Yes (Localhost)"| LiteRT["Google LiteRT-LM"]
+    CheckLiteRT -->|"No"| CheckOllama
+    CheckOllama -->|"Yes (Localhost)"| Ollama["Local Gemma 4 (pivotpulse / gemma4:e4b)"]
     CheckOllama -->|"No"| Cloud
 ```
 
@@ -68,12 +74,13 @@ try {
 
 ---
 
-## 3. Local Gemma Bridge (Ollama)
+## 3. Local Inference Bridges (LiteRT-LM & Ollama)
 
-When running on `localhost:11434`:
-- Endpoint: `POST http://localhost:11434/api/generate`
-- Default model: `gemma2:9b` or `gemma2:2b`
-- System instructions are prepended to the prompt with `format: 'json'` enforced.
+- **Google LiteRT-LM (`http://127.0.0.1:9379` / `LITERT_LM_HOST`):** OpenAI-compatible local inference endpoint for on-device Gemma weights.
+- **Local Ollama (`http://localhost:11434` / `OLLAMA_HOST`):**
+  - Endpoint: `POST http://localhost:11434/api/generate` (or `/api/chat`)
+  - Default models: `pivotpulse` or `gemma4:e4b`
+  - **KV-Cache Sovereignty:** Always isolate static system instructions in the top-level `system` parameter (never concatenate system instructions into user prompt text) with `format: 'json'` enforced.
 
 ---
 

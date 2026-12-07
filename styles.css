@@ -3,8 +3,7 @@
 /* ── Spark DSRP Variable Typography (Derek & Laura Cabrera Systems Thinking) ─── */
 @font-face {
   font-family: 'Spark DSRP';
-  src: url('/fonts/SparkDSRP-VF.woff2') format('woff2'),
-       url('/fonts/SparkDSRP-VF.ttf') format('truetype');
+  src: url('/fonts/SparkDSRP-VF.woff2') format('woff2');
   font-weight: 100 900;
   font-stretch: 75% 100%;
   font-style: oblique -10.5deg 0deg;
@@ -55,8 +54,7 @@
 /* ── PocketGull Soft Sovereign Typography (Organic Warmth & Clinical Life-Safety) ─── */
 @font-face {
   font-family: 'PocketGull Soft';
-  src: url('/fonts/PocketGull-Soft-Regular.woff2') format('woff2'),
-       url('/fonts/PocketGull-Soft-Regular.ttf') format('truetype');
+  src: url('/fonts/PocketGull-Soft-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -64,8 +62,7 @@
 
 @font-face {
   font-family: 'PocketGull Soft';
-  src: url('/fonts/PocketGull-Soft-Bold.woff2') format('woff2'),
-       url('/fonts/PocketGull-Soft-Bold.ttf') format('truetype');
+  src: url('/fonts/PocketGull-Soft-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -73,8 +70,7 @@
 
 @font-face {
   font-family: 'PocketGull Mono';
-  src: url('/fonts/PocketGullMono-Regular.woff2') format('woff2'),
-       url('/fonts/PocketGullMono-Regular.ttf') format('truetype');
+  src: url('/fonts/PocketGullMono-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;

@@ -55,7 +55,8 @@ Pivot & Pulse is an interactive lateral thinking workbench and medical care plan
 ```bash
 npm run lint          # ESLint
 npm run build         # Angular production build
-npm test              # Chaos/resilience tests via tsx
+npm test              # 100 unit, safety, chaos, FHIR R4, and DPO tests via tsx
+npm run predeploy     # Brand drift & self-healing verification gate
 npm run test:e2e      # Playwright end-to-end tests
 ```
 
@@ -95,8 +96,8 @@ npm run test:e2e      # Playwright end-to-end tests
 4. Ensure mobile responsiveness (force simulation should adapt to viewport)
 
 ## Files You Should Not Modify Without Explicit Approval
-- `LICENSE` — CC BY-NC-SA 4.0, legally binding
+- `LICENSE` — Apache-2.0, legally binding
 - `SECURITY.md` — security disclosure policy
 - `CODE_OF_CONDUCT.md` — community standards
 - `.env.local` — local secrets (should never appear in PRs)
-- `docs/*.png` — generated artwork assets
+- `docs/pivot-pulse-*.png` — generated brand banner and social preview assets

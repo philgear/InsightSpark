@@ -16,8 +16,8 @@ authors:
     given-names: "Phil"
     orcid: "https://orcid.org/0009-0008-1372-5381"
     affiliation: "InsightSpark Research"
-version: 2.1.1
-date-released: "2026-09-23"
+version: 2.2.0
+date-released: "2026-12-07"
 license: Apache-2.0
 repository-code: "https://github.com/philgear/InsightSpark"
 url: "https://github.com/philgear/InsightSpark"
@@ -47,8 +47,8 @@ preferred-citation:
       given-names: "Phil"
       orcid: "https://orcid.org/0009-0008-1372-5381"
   year: 2026
-  month: 9
-  version: 2.1.1
+  month: 12
+  version: 2.2.0
   license: Apache-2.0
   url: "https://github.com/philgear/InsightSpark"
   repository-code: "https://github.com/philgear/InsightSpark"

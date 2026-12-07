@@ -14,9 +14,9 @@ Welcome to **Pivot & Pulse (InsightSpark)**, an interactive lateral thinking wor
 
 ### Backend & AI Engines
 *   **Backend Proxy:** Express 5 (`server.js`) serving as a stateless middleware proxy with zero disk retention of prompts or PII.
-*   **Google Gemini Cloud:** `@google/genai` (`v3.6+`) using Gemini 2.5 Pro / Flash models with structured schemas (`responseSchema`) and dynamic thinking budgets (`thinkingBudget`).
-*   **Chrome Built-in AI:** Zero-network on-device Gemini Nano via `window.ai` Prompt API.
-*   **Local Gemma / Ollama:** Offline local LLM bridge via `localhost:11434`.
+*   **Google Gemini 4 & Hosted Gemma 4 Cloud:** `@google/genai` (`v3.6+`) using Gemini 4 (`gemini-4-hydrogen`, `gemini-4-argon`, `gemini-3.5-flash-lite`) and hosted open-weight Gemma 4 (`gemma-4-31b-it`, `gemma-4-26b-a4b-it`) with structured schemas (`responseSchema`) and dynamic thinking budgets (`thinkingBudget`).
+*   **Chrome Built-in AI & WebGPU ONNX:** Zero-network on-device Gemini Nano (`window.ai`) and Transformers.js WebGPU ONNX (`SmolLM3-3B-ONNX`, `gemma-4-E2B-it-ONNX`) via self-hosted `/assets/ort/` WASM binaries.
+*   **Local LiteRT-LM & Ollama:** Offline local inference bridges via `localhost:9379` (Google LiteRT-LM) and `localhost:11434` (Ollama `pivotpulse` / `gemma4:e4b`).
 
 ### Clinical & Research Standards
 *   **HL7 FHIR R4:** Care plan bundles conforming to standard `CarePlan`, `Condition`, `Goal`, and `ServiceRequest` resource schemas.
@@ -59,15 +59,23 @@ Every generated Care Plan must provide concrete, closed-loop checklists for:
 ## 3. Project Sandboxing Protocol
 
 All external scripts, dependencies, and test executions must comply with the **Global Sandboxing Directives**:
-*   Repository configuration is defined in [.sandbox.json](file:///c:/Users/philg/InsightSpark/InsightSpark/.sandbox.json).
+*   Repository configuration is defined in [.sandbox.json](./.sandbox.json).
 *   Untrusted external scripts or unknown packages must be vetted or run inside the hardened container launcher (`sandbox-docker.ps1`) or Windows Sandbox (`sandbox-win.ps1`).
 *   Network access during builds is restricted to verified npm registries.
 
 ---
 
-## 4. Code Quality & Pre-Commit Verification Gates
+## 4. Code Quality, Repo Hygiene & Pre-Commit Verification Gates
 
+### Repository Hygiene Invariants
+*   **Single Asset Root (`public/`):** Store all static images, icons, fonts, and `manifest.webmanifest` exclusively under `public/` — never duplicate into `src/assets/` or the repo root.
+*   **WOFF2-Only Webfonts:** Never commit multi-MB `.ttf` fallbacks alongside existing `.woff2` masters; verify OpenType/WOFF2 table integrity directly on `.woff2`.
+*   **Binary & Path Discipline:** Never commit misnamed image formats (e.g., JPEG renamed to `.png`), 0-byte placeholder stubs, or hardcoded local workstation paths (`C:/Users/...`, `file:///...`).
+*   **Release Metadata Parity:** Keep `package.json`, `package-lock.json`, `CITATION.cff`, `public/.well-known/ard.json`, `README.md`, and `CHANGELOG.md` synchronized on every tagged release under `Apache-2.0`.
+
+### Mandatory Pre-Commit Verification Gates
 Before completing any task or committing changes, you MUST empirically verify that:
-1.  **Unit Tests Pass:** `npm run test` executes cleanly with zero failures across all test suites (PII evasion, SSE fuzzing, chaos engineering, FHIR/DPO exports).
-2.  **Linter Passes:** `npm run lint` completes with zero ESLint errors and zero warnings.
-3.  **Documentation Integrity:** Preserve all existing docstrings, copyright headers, and CC BY-SA 4.0 / Apache-2.0 notices.
+1.  **Unit Tests Pass:** `npm test` executes cleanly with zero failures across all 22 suites (100+ tests covering PII evasion, SSE fuzzing, chaos engineering, FHIR/DPO exports, and WOFF2 integrity).
+2.  **Linter & Pre-Deploy Gate Pass:** `npm run lint` (0 errors, 0 warnings) and `npm run predeploy` (Brand Drift & Self-Healing gate) both exit 0.
+3.  **Production Build & E2E Smoke Pass:** `npm run build` succeeds cleanly and Chromium E2E (`npx playwright test --project=chromium`) passes with zero console/SRI errors.
+4.  **Documentation Integrity:** Preserve all existing docstrings, copyright headers, and Apache-2.0 / CC BY-SA 4.0 export attribution notices.

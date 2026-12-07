@@ -5,8 +5,8 @@
       "displayName": "Pivot & Pulse (InsightSpark) Workbench",
       "type": "application/agent-card+json",
       "description": "Interactive lateral thinking workbench, Martin Seligman PERMA+H positive psychology companion, and intergenerational care planner exposing read-only WebMCP discovery tools.",
-      "version": "2.1.1",
-      "updatedAt": "2026-12-06T03:45:00Z",
+      "version": "2.2.0",
+      "updatedAt": "2026-12-07T16:20:00Z",
       "capabilities": [
         "list_thinking_strategies",
         "list_starter_scenarios",
