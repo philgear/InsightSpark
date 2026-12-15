@@ -30,7 +30,7 @@
     "@angular/forms": "~22.3.0",
     "@angular/platform-browser": "~22.3.0",
     "@angular/service-worker": "~22.3.0",
-    "@google/genai": "^3.6.1",
+    "@google/genai": "^3.9.0",
     "compression": "^1.8.2",
     "cors": "2.8.6",
     "d3": "7.9.0",
