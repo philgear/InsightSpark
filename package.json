@@ -64,7 +64,13 @@
     "hono": "^4.13.14",
     "@hono/node-server": "^2.0.5",
     "qs": "^6.17.1",
-    "@babel/core": "^7.29.0",
+    "@babel/core": {
+      ".": "^7.29.0",
+      "semver": "^6.3.2"
+    },
+    "@babel/helper-compilation-targets": {
+      "semver": "^6.3.2"
+    },
     "piscina": "^5.3.2",
     "proxy-addr": "^2.0.8",
     "source-map-js": "^1.2.2",
