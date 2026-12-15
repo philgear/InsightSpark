@@ -541,26 +541,27 @@ export class GeminiService {
             ? 'You are a compassionate, HIPAA-compliant care support partner grounded in PERMA+H positive psychology. Provide specific, practical, everyday insights (not generic clichés and not unrealistic gimmicks) in valid JSON array format matching schema: [{"strategyName": string, "insights": [{"text": string, "influence": string}]}].'
             : 'You are a practical lateral thinking partner. Provide specific, realistic, doable insights (avoiding vague clichés and avoiding sci-fi gimmicks) in valid JSON array format matching schema: [{"strategyName": string, "insights": [{"text": string}]}].';
 
-        // On-device execution branch 1: Chrome Built-in AI (Gemini Nano via window.ai)
-        const win = (typeof window !== 'undefined' ? window : undefined) as unknown as { ai?: { languageModel?: { create: (opts: { systemPrompt: string }) => Promise<{ prompt: (p: string) => Promise<string>; destroy?: () => void }> } } } | undefined;
+        // On-device execution branch 1: Chrome Built-in AI (Gemini Nano via globalThis.LanguageModel or legacy window.ai)
         if (
           !isWebGpuSelected &&
           isLocalBrowserModel &&
-          typeof win?.ai?.languageModel?.create === 'function'
+          this.hasChromeBuiltInAiSurface()
         ) {
           try {
             const promptText = buildLocalPromptText();
-            const session = await win.ai.languageModel.create({ systemPrompt: localSystemPrompt });
-            const fullResponse = await session.prompt(promptText);
-            session.destroy?.();
+            const session = await this.createChromeBuiltInAiSession(localSystemPrompt);
+            if (session) {
+              const fullResponse = await session.prompt(promptText);
+              session.destroy?.();
 
-            const cleaned = this.cleanJsonBuffer(fullResponse);
-            const parsed = parse(cleaned);
-            const extracted = this.extractInsightResults(parsed, strategies, mode);
-            if (extracted.length > 0) {
-              this.recordLocalUsage('/api/insights', 'on-device-nano', 'on-device', promptText, fullResponse);
-              if (onUpdate) onUpdate(extracted);
-              return extracted;
+              const cleaned = this.cleanJsonBuffer(fullResponse);
+              const parsed = parse(cleaned);
+              const extracted = this.extractInsightResults(parsed, strategies, mode);
+              if (extracted.length > 0) {
+                this.recordLocalUsage('/api/insights', 'on-device-nano', 'on-device', promptText, fullResponse);
+                if (onUpdate) onUpdate(extracted);
+                return extracted;
+              }
             }
           } catch (nanoErr) {
             console.warn('Chrome Built-in AI execution error, falling back:', nanoErr);
@@ -726,24 +727,23 @@ export class GeminiService {
       return results;
     } catch (error) {
       if (this.isEdgeUnavailableError(error)) {
-        // Cascade 1: Try live on-device Chrome Gemini Nano (window.ai) before static templates
-        const win = (typeof window !== 'undefined' ? window : undefined) as unknown as {
-          ai?: { languageModel?: { create: (opts: { systemPrompt: string }) => Promise<{ prompt: (p: string) => Promise<string>; destroy?: () => void }> } };
-        } | undefined;
-        if (typeof win?.ai?.languageModel?.create === 'function') {
+        // Cascade 1: Try live on-device Chrome Gemini Nano (LanguageModel or legacy window.ai) before static templates
+        if (this.hasChromeBuiltInAiSurface()) {
           try {
             const stratNames = strategies.map(s => s.name).join(', ');
             const sysPrompt = mode === 'care'
               ? 'You are a compassionate, HIPAA-compliant care support partner grounded in PERMA+H positive psychology. Return valid JSON array: [{"strategyName": string, "insights": [{"text": string, "influence": string}]}].'
               : 'You are a lateral thinking partner. For each lens, produce concrete structural artifacts (physical mechanism, governance rule, or failure-mode mitigation) without echoing the prompt verbatim. Return valid JSON array: [{"strategyName": string, "insights": [{"text": string}]}].';
-            const session = await win.ai.languageModel.create({ systemPrompt: sysPrompt });
-            const rawNano = await session.prompt(`Challenge: ${problem}\nLenses: ${stratNames}\nGenerate 2 concise, concrete insights per lens as a JSON array.`);
-            session.destroy?.();
-            const parsedNano = this.extractInsightResults(parse(this.cleanJsonBuffer(rawNano)), strategies, mode);
-            if (parsedNano.length > 0) {
-              this.setEdgeFallbackNotice('Cloud API unavailable (503) — synthesized live on-device via Chrome Gemini Nano.');
-              if (onUpdate) onUpdate(parsedNano);
-              return parsedNano;
+            const session = await this.createChromeBuiltInAiSession(sysPrompt);
+            if (session) {
+              const rawNano = await session.prompt(`Challenge: ${problem}\nLenses: ${stratNames}\nGenerate 2 concise, concrete insights per lens as a JSON array.`);
+              session.destroy?.();
+              const parsedNano = this.extractInsightResults(parse(this.cleanJsonBuffer(rawNano)), strategies, mode);
+              if (parsedNano.length > 0) {
+                this.setEdgeFallbackNotice('Cloud API unavailable (503) — synthesized live on-device via Chrome Gemini Nano.');
+                if (onUpdate) onUpdate(parsedNano);
+                return parsedNano;
+              }
             }
           } catch (nanoErr) {
             console.warn('Chrome Gemini Nano 503 fallback unavailable; continuing to domain-aware offline synthesis:', nanoErr);
@@ -2200,11 +2200,16 @@ export class GeminiService {
   }> {
     let chromeAiAvailable = false;
     try {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if (typeof window !== 'undefined' && 'ai' in window && 'languageModel' in (window as any).ai) {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const cap = await (window as any).ai.languageModel.capabilities?.();
-        chromeAiAvailable = cap && cap.available !== 'no';
+      const g = globalThis as unknown as {
+        LanguageModel?: { availability?: () => Promise<string> };
+        ai?: { languageModel?: { capabilities?: () => Promise<{ available?: string }> } };
+      };
+      if (typeof g.LanguageModel?.availability === 'function') {
+        const avail = await g.LanguageModel.availability();
+        chromeAiAvailable = Boolean(avail && avail !== 'unavailable' && avail !== 'no');
+      } else if (typeof g.ai?.languageModel?.capabilities === 'function') {
+        const cap = await g.ai.languageModel.capabilities();
+        chromeAiAvailable = Boolean(cap && cap.available !== 'no' && cap.available !== 'unavailable');
       }
     } catch {
       chromeAiAvailable = false;
@@ -2285,5 +2290,43 @@ export class GeminiService {
       // ignore
     }
     return false;
+  }
+
+  private hasChromeBuiltInAiSurface(): boolean {
+    const g = globalThis as unknown as {
+      LanguageModel?: { create?: unknown };
+      ai?: { languageModel?: { create?: unknown } };
+    };
+    return typeof g.LanguageModel?.create === 'function' || typeof g.ai?.languageModel?.create === 'function';
+  }
+
+  private async createChromeBuiltInAiSession(
+    systemPrompt: string
+  ): Promise<{ prompt: (p: string) => Promise<string>; destroy?: () => void } | null> {
+    const g = globalThis as unknown as {
+      LanguageModel?: {
+        create?: (opts: { initialPrompts?: { role: string; content: string }[] }) => Promise<{
+          prompt: (p: string) => Promise<string>;
+          destroy?: () => void;
+        }>;
+      };
+      ai?: {
+        languageModel?: {
+          create?: (opts: { systemPrompt: string }) => Promise<{
+            prompt: (p: string) => Promise<string>;
+            destroy?: () => void;
+          }>;
+        };
+      };
+    };
+    if (typeof g.LanguageModel?.create === 'function') {
+      return g.LanguageModel.create({
+        initialPrompts: [{ role: 'system', content: systemPrompt }],
+      });
+    }
+    if (typeof g.ai?.languageModel?.create === 'function') {
+      return g.ai.languageModel.create({ systemPrompt });
+    }
+    return null;
   }
 }

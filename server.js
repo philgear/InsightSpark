@@ -66,8 +66,8 @@ app.use(helmet({
       defaultSrc: ["'self'"],
       scriptSrc: ["'self'", "'wasm-unsafe-eval'"],
       workerSrc: ["'self'", "blob:"],
-      styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
-      fontSrc: ["'self'", "https://fonts.gstatic.com"],
+      styleSrc: ["'self'", "'unsafe-inline'"],
+      fontSrc: ["'self'", "data:"],
       imgSrc: ["'self'", "data:"],
       connectSrc: [
         "'self'",
@@ -76,8 +76,6 @@ app.use(helmet({
         "http://127.0.0.1:9379",
         "http://localhost:9379",
         "https://generativelanguage.googleapis.com",
-        "https://fonts.gstatic.com",
-        "https://fonts.googleapis.com",
         "https://huggingface.co",
         "https://*.huggingface.co",
         "https://*.hf.co",
@@ -92,6 +90,8 @@ app.use(helmet({
         "https://*.philgear.dev",
         "https://philgear.dev"
       ],
+      baseUri: ["'self'"],
+      formAction: ["'self'"],
       objectSrc: ["'none'"],
       ...(IS_PLAYWRIGHT_E2E ? { upgradeInsecureRequests: null } : {}),
     },

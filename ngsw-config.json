@@ -33,9 +33,7 @@
       "resources": {
         "urls": [
           "https://d3js.org/**",
-          "https://esm.sh/**",
-          "https://fonts.gstatic.com/**",
-          "https://fonts.googleapis.com/**"
+          "https://esm.sh/**"
         ]
       }
     }

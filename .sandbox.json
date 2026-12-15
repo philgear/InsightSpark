@@ -1,8 +1,8 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "name": "InsightSpark",
+  "name": "insightspark-pivot-pulse",
   "docker": {
-    "image": "node:20-alpine",
+    "image": "node:22-alpine",
     "network": "none",
     "readOnlyHostMount": true,
     "workdir": "/workspace",
