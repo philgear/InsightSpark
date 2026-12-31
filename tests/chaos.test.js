@@ -260,6 +260,40 @@ describe('GeminiService Chaos Engineering & Retry Resilience', () => {
     }
   });
 
+  test('Static Hosting 404 Resilience: Should fail fast on 404 (static $0/mo CDN) and fall back cleanly to On-Device Static Mode without retries', async () => {
+    const prevFetch = globalThis.fetch;
+    globalThis.localStorage.setItem('spark_cfg_val', 'webgpu-active');
+    globalThis.fetch = async () => ({
+      ok: false,
+      status: 404,
+      statusText: 'Not Found',
+      json: async () => { throw new Error('HTML 404 body'); }
+    });
+    try {
+      service = new GeminiService();
+      service.simulatedFailureType = null;
+      delayCalls = [];
+
+      const insights = await service.generateInsights(
+        'Neighborhood tool lending library',
+        [{ id: 'simplify', name: 'Eliminate & Simplify' }],
+        'creative'
+      );
+      assert.ok(insights.length > 0, 'Should return client-side synthesized insights on 404');
+      assert.strictEqual(delayCalls.length, 0, 'Should fail fast on 404 without wasting retry delays');
+
+      const structured = await service.structureHealthGoal('Neighborhood tool lending library');
+      assert.ok(structured.title.length > 0, 'Should return structured problem on 404');
+      assert.ok(
+        service.fallbackNotice() && service.fallbackNotice().includes('On-Device Static Mode'),
+        'Should display calm On-Device Static Mode notice on 404'
+      );
+    } finally {
+      globalThis.fetch = prevFetch;
+      globalThis.localStorage.removeItem('spark_cfg_val');
+    }
+  });
+
   test('SSE Framing: Reassembles split SSE chunks across TCP boundaries without dropping data', async () => {
     const prevFetch = globalThis.fetch;
     const payload = JSON.stringify({

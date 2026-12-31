@@ -242,9 +242,19 @@ export class GeminiService {
     this.fallbackNotice.set(null);
   }
 
-  private setEdgeFallbackNotice(customMessage?: string): void {
+  private setEdgeFallbackNotice(customMessage?: string, error?: unknown): void {
+    if (customMessage) {
+      this.fallbackNotice.set(customMessage);
+      return;
+    }
+    if (this.isStaticEdgeError(error)) {
+      this.fallbackNotice.set(
+        'On-Device Static Mode active — running 100% locally in your browser with zero cloud calls. Switch to Chrome Gemini Nano, WebGPU ONNX, or Local Ollama for live models.'
+      );
+      return;
+    }
     this.fallbackNotice.set(
-      customMessage || 'Cloud API is currently unavailable (503) — displaying domain-aware offline synthesis. Switch to Chrome Gemini Nano, Google LiteRT-LM, or Local Ollama.'
+      'Cloud API is currently unavailable (503) — displaying domain-aware offline synthesis. Switch to Chrome Gemini Nano, Google LiteRT-LM, or Local Ollama.'
     );
   }
 
@@ -291,6 +301,7 @@ export class GeminiService {
           errMessage.includes('Server returned 502') ||
           errMessage.includes('Server returned 504') ||
           errMessage.includes('Server returned 404') ||
+          errMessage.includes('Server returned 405') ||
           errMessage.includes('not found') ||
           errMessage.includes('Privacy Note') ||
           errMessage.includes('Safety Note') ||
@@ -313,8 +324,20 @@ export class GeminiService {
     }
   }
 
+  private isStaticEdgeError(error: unknown): boolean {
+    if (this.simulatedFailureType !== null) return false;
+    const msg = (error as Error)?.message || '';
+    return (
+      msg.includes('Server returned 404') ||
+      msg.includes('Server returned 405') ||
+      msg.includes('404 Not Found') ||
+      msg.includes('405 Method Not Allowed')
+    );
+  }
+
   private isEdgeUnavailableError(error: unknown): boolean {
     if (this.simulatedFailureType !== null) return false;
+    if (this.isStaticEdgeError(error)) return true;
     const msg = (error as Error)?.message || '';
     return (
       msg.includes('Server returned 503') ||
@@ -460,8 +483,8 @@ export class GeminiService {
       });
     } catch (error) {
       if (this.isEdgeUnavailableError(error)) {
-        console.warn('Cloud API returned 502/503/504; falling back to local client-side structured synthesis.');
-        this.setEdgeFallbackNotice();
+        console.warn('Static/edge fallback active; using local client-side structured synthesis.');
+        this.setEdgeFallbackNotice(undefined, error);
         return this.getDemoStructuredProblem(problem);
       }
       throw error;
@@ -740,18 +763,22 @@ export class GeminiService {
               session.destroy?.();
               const parsedNano = this.extractInsightResults(parse(this.cleanJsonBuffer(rawNano)), strategies, mode);
               if (parsedNano.length > 0) {
-                this.setEdgeFallbackNotice('Cloud API unavailable (503) — synthesized live on-device via Chrome Gemini Nano.');
+                this.setEdgeFallbackNotice(
+                  this.isStaticEdgeError(error)
+                    ? 'On-Device Static Mode — synthesized live on-device via Chrome Gemini Nano.'
+                    : 'Cloud API unavailable (503) — synthesized live on-device via Chrome Gemini Nano.'
+                );
                 if (onUpdate) onUpdate(parsedNano);
                 return parsedNano;
               }
             }
           } catch (nanoErr) {
-            console.warn('Chrome Gemini Nano 503 fallback unavailable; continuing to domain-aware offline synthesis:', nanoErr);
+            console.warn('Chrome Gemini Nano fallback unavailable; continuing to domain-aware offline synthesis:', nanoErr);
           }
         }
 
-        console.warn('Cloud API returned 502/503/504; falling back to domain-aware client-side insight synthesis.');
-        this.setEdgeFallbackNotice();
+        console.warn('Static/edge fallback active; using domain-aware client-side insight synthesis.');
+        this.setEdgeFallbackNotice(undefined, error);
         const fallbackData = this.getMockInsights(problem, strategies, mode);
         if (onUpdate) {
           onUpdate(fallbackData);
@@ -1077,8 +1104,8 @@ export class GeminiService {
       });
     } catch (error) {
       if (this.isEdgeUnavailableError(error)) {
-        console.warn('Cloud API returned 502/503/504; falling back to local client-side care plan synthesis.');
-        this.setEdgeFallbackNotice();
+        console.warn('Static/edge fallback active; using local client-side care plan synthesis.');
+        this.setEdgeFallbackNotice(undefined, error);
         return this.getDemoCarePlan(problem, insights);
       }
       throw error;
@@ -1245,8 +1272,8 @@ export class GeminiService {
       });
     } catch (error) {
       if (this.isEdgeUnavailableError(error)) {
-        console.warn('Cloud API returned 502/503/504; falling back to local client-side creative plan synthesis.');
-        this.setEdgeFallbackNotice();
+        console.warn('Static/edge fallback active; using local client-side creative plan synthesis.');
+        this.setEdgeFallbackNotice(undefined, error);
         return this.getDemoCreativePlan(problem, insights);
       }
       throw error;
@@ -1560,8 +1587,8 @@ export class GeminiService {
       }, 1); // Only 1 retry for the pipeline (it's expensive)
     } catch (error) {
       if (this.isEdgeUnavailableError(error)) {
-        console.warn('Cloud API returned 502/503/504; falling back to local client-side agentic synthesis.');
-        this.setEdgeFallbackNotice();
+        console.warn('Static/edge fallback active; using local client-side agentic synthesis.');
+        this.setEdgeFallbackNotice(undefined, error);
         return this.getDemoAgenticResult(problem, mode, onPhaseChange, onUpdate, gist);
       }
       throw error;
